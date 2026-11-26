@@ -1,5 +1,7 @@
-# Daten-Poster-Generator
+# SPURWERK – Poster-Generator
 
+
+Deine Strecke als Kunstwerk: Daten-Poster für Ausdauersportler.
 Macht aus einer GPX-Datei ein druckfertiges Poster mit Strecke, Höhenprofil, Kennzahlen und Splits.
 Die Strecke ist nach Tempo, Herzfrequenz oder Höhe eingefärbt.
 
