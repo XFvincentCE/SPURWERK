@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SPURWERK Poster-Generator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <style id="printSize">@page { size: A3 portrait; margin: 0; }</style>
 </head>
@@ -55,24 +55,25 @@
 
     <section>
       <h2>3 · Texte</h2>
-      <label>Titel<input data-t="title" value="Halbmarathon"></label>
+      <label>Titel<input data-t="title" value="Stadtlauf"></label>
       <div class="row2">
         <label>Ort<input data-t="location" value="Reutlingen"></label>
         <label>Datum<input data-t="date" value="12. Oktober 2026"></label>
       </div>
       <label>Name<input data-t="athlete" value="Max Mustermann"></label>
-      <label>Zeile unten rechts<input data-t="brand" value="Erster Halbmarathon"></label>
+      <label>Zeile unten rechts<input data-t="brand" value="Mein erster Halbmarathon"></label>
     </section>
 
     <section>
       <h2>4 · Design</h2>
       <div class="themes" id="themes"></div>
-      <label>Streckenfarbe nach
-        <select id="colorBy"><option value="speed">Tempo</option><option value="hr">Herzfrequenz</option><option value="ele">Höhe</option><option value="solid">Einfarbig</option></select>
+      <p class="hint" id="mapStatus"></p>
+      <label>Streckenfarbe
+        <select id="colorBy"><option value="solid">Einfarbig</option><option value="speed">Nach Tempo</option><option value="hr">Nach Herzfrequenz</option><option value="ele">Nach Höhe</option></select>
       </label>
       <div class="toggles" data-for="run trail bike">
         <label class="tg"><input type="checkbox" id="optEle" checked><span>Höhenprofil</span></label>
-        <label class="tg"><input type="checkbox" id="optSplits" checked><span>Splits</span></label>
+        <label class="tg"><input type="checkbox" id="optStats" checked><span>Kennzahlen</span></label>
       </div>
     </section>
 
@@ -85,13 +86,15 @@
         <button class="primary" id="png">PNG in Druckqualität</button>
         <button id="pdf">PDF (Drucken)</button>
         <button id="svg">SVG</button>
+        <button id="mockup">Etsy-Produktbild</button>
       </div>
       <p class="hint" id="exportHint"></p>
     </section>
   </aside>
 
   <main class="stage">
-    <div class="poster-wrap"><div class="poster" id="poster"></div></div>
+    <div class="view-toggle chips" id="view"><button data-v="flat" aria-pressed="true">Poster</button><button data-v="wall">An der Wand</button></div>
+    <div class="poster-wrap"><div class="frame"><div class="poster" id="poster"></div></div></div>
   </main>
 </div>
 <script type="module" src="js/app.js"></script>

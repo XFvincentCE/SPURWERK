@@ -64,7 +64,7 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 .themes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .themes button { border: 2px solid transparent; border-radius: 12px; padding: 0; cursor: pointer; background: none; display: grid; gap: 4px; font-size: 11px; font-weight: 600; color: var(--ink-2); }
 .themes .sw { height: 46px; border-radius: 10px; border: 1px solid var(--border); position: relative; overflow: hidden; }
-.themes .sw i { position: absolute; left: 8px; right: 8px; bottom: 10px; height: 5px; border-radius: 3px; }
+.themes .sw i { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; }
 .themes button[aria-pressed="true"] .sw { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .toggles { display: flex; gap: 16px; }
@@ -75,8 +75,15 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 .actions .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .actions button:disabled { opacity: .6; cursor: progress; }
 
-.stage { display: grid; place-items: center; padding: 32px; min-width: 0; }
-.poster-wrap { width: min(100%, calc((100vh - 64px) / 1.4142)); }
+.stage { display: grid; place-items: center; align-content: center; gap: 16px; padding: 24px 32px 32px; min-width: 0; transition: background .3s; }
+.view-toggle { justify-content: center; }
+.poster-wrap { width: min(100%, calc((100vh - 110px) / 1.4142)); }
+.frame { transition: padding .3s, background .3s, box-shadow .3s; }
+.stage.wall { background: radial-gradient(ellipse at 30% 10%, #f4f1ec, #d6d0c6 80%); }
+.stage.wall .poster-wrap { width: min(78%, calc((100vh - 170px) / 1.4142 * 0.8)); }
+.stage.wall .frame { background: #fbfaf7; padding: 9%; border: 10px solid #1c1b19; box-shadow: 18px 30px 60px -10px rgba(0,0,0,.4); }
+.stage.wall .poster { box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.stage.wall .view-toggle button:not([aria-pressed="true"]) { background: rgba(255,255,255,.6); color: #0b0b0b; }
 .poster { aspect-ratio: 1 / 1.4142; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45), 0 0 0 1px var(--border); border-radius: 2px; overflow: hidden; background: #fff; }
 .poster svg { display: block; width: 100%; height: 100%; }
 
@@ -93,5 +100,7 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
   .app { display: block; }
   .stage { padding: 0; display: block; }
   .poster-wrap { width: 100%; }
+  .view-toggle { display: none; }
+  .stage.wall .frame { padding: 0; border: 0; box-shadow: none; background: none; }
   .poster { box-shadow: none; width: 100vw; height: 100vh; aspect-ratio: auto; }
 }

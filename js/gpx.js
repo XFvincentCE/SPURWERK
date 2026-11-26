@@ -120,11 +120,17 @@ function synth({ km, seed, closed = true, base = 2.9, eleFn, hrBase = 150, lat0 
   return pts;
 }
 
+/** Demo-Strecken entlang echter Straßen (siehe tools/make_demos.py). Höhe, Zeit und Puls sind künstlich. */
+async function fromJson(name, label) {
+  const j = await (await fetch(`demo/${name}.json`)).json();
+  const t0 = Date.parse(j.start);
+  return analyze(j.points.map(([lat, lon, ele, t, hr]) => ({ lat, lon, ele, t: t0 + t * 1000, hr, cad: null })), label);
+}
 export const DEMOS = {
-  run: () => analyze(synth({ km: 21.1, seed: 11, base: 3.25, hrBase: 152, eleFn: (u) => 320 + 22 * Math.sin(u * 9) + 12 * Math.sin(u * 23) }), "Halbmarathon"),
-  trail: () => analyze(synth({ km: 24.6, seed: 5, base: 2.6, hrBase: 145, closed: true, stretch: 0.6, eleFn: (u) => 520 + 480 * Math.sin(Math.PI * u) ** 2 + 60 * Math.sin(u * 17) }), "Trail"),
-  bike: () => analyze(synth({ km: 92, seed: 23, base: 8.6, hrBase: 138, closed: false, n: 2400, eleFn: (u) => 380 + 520 * Math.exp(-(((u - 0.35) / 0.08) ** 2)) + 340 * Math.exp(-(((u - 0.72) / 0.06) ** 2)) + 30 * Math.sin(u * 40) }), "Radmarathon"),
-  swim: () => analyze(synth({ km: 1.9, seed: 3, base: 0.95, hrBase: 140, stretch: 2.4, n: 500, start: "2026-07-05T07:00:00Z", eleFn: () => 0 }), "Schwimmen"),
-  triBike: () => analyze(synth({ km: 90, seed: 31, base: 9.2, hrBase: 135, closed: true, n: 2200, start: "2026-07-05T07:41:00Z", eleFn: (u) => 300 + 140 * Math.sin(u * 6.28 * 2) + 30 * Math.sin(u * 50) }), "Rad"),
-  triRun: () => analyze(synth({ km: 21.1, seed: 47, base: 3.0, hrBase: 150, stretch: 1.8, n: 1200, start: "2026-07-05T10:20:00Z", eleFn: (u) => 300 + 8 * Math.sin(u * 30) }), "Laufen"),
+  run: () => fromJson("run", "Stadtlauf"),
+  trail: () => fromJson("trail", "Achalm Trail"),
+  bike: () => fromJson("bike", "Albrunde"),
+  swim: async () => analyze(synth({ km: 1.9, seed: 3, base: 0.95, hrBase: 140, stretch: 2.4, n: 500, start: "2026-07-05T07:00:00Z", eleFn: () => 0 }), "Schwimmen"),
+  triBike: () => fromJson("tri-bike", "Rad"),
+  triRun: () => fromJson("tri-run", "Laufen"),
 };
