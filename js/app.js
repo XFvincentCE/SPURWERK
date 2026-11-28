@@ -56,7 +56,7 @@ function setSport(s) {
   $('[data-t="title"]').value = t.title; $('[data-t="brand"]').value = t.brand;
   $("#colorBy").disabled = s === "hybrid";
   const own = s === "tri" ? state.data.bike || state.data.run : s === "hybrid" ? state.data.hybrid.runs.some(Boolean) : state.data.main && !state.data.main.demo;
-  if (!own) loadDemo(); else refreshMaps();
+  return !own ? loadDemo() : refreshMaps();
 }
 
 /* ---------- Daten ---------- */
@@ -97,7 +97,7 @@ async function loadDemo() {
   } catch { showError("Demo-Daten konnten nicht geladen werden. Läuft die Seite über einen lokalen Server?"); }
   $('[data-t="date"]').value = s === "tri" || s === "hybrid" ? "5. Juli 2026" : "12. Oktober 2026";
   $('[data-t="location"]').value = s === "tri" ? "Tübingen" : "Reutlingen";
-  refreshMaps();
+  return refreshMaps();
 }
 $("#demo").onclick = loadDemo;
 
@@ -178,7 +178,7 @@ $("#pdf").onclick = () => {
 };
 
 /** Produktbild 2000 × 2000: Poster im Rahmen an einer Wand – für Etsy & Instagram. */
-$("#mockup").onclick = (e) => busy(e.currentTarget, "Wird erstellt …", async () => {
+async function mockupCanvas() {
   const S = 2000, poster = await posterCanvas(1300);
   const c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d");
   const wall = g.createLinearGradient(0, 0, S * 0.3, S); wall.addColorStop(0, "#ece8e1"); wall.addColorStop(1, "#d9d3c9");
@@ -193,10 +193,50 @@ $("#mockup").onclick = (e) => busy(e.currentTarget, "Wird erstellt …", async (
   g.save(); g.shadowColor = "rgba(0,0,0,0.25)"; g.shadowBlur = 6; g.shadowOffsetY = 2; g.drawImage(poster, ix, iy, iw, ih); g.restore();
   const glass = g.createLinearGradient(fx, fy, fx + fw, fy + fh); glass.addColorStop(0, "rgba(255,255,255,0.10)"); glass.addColorStop(0.45, "rgba(255,255,255,0)"); glass.addColorStop(1, "rgba(255,255,255,0.04)");
   g.fillStyle = glass; g.fillRect(fx + frame, fy + frame, fw - 2 * frame, fh - 2 * frame);
-  c.toBlob((b) => download(b, `${slug()}-produktbild.png`), "image/png");
+  return c;
+}
+
+/** Vorschau für die Kundenfreigabe: klein und mit Wasserzeichen, damit sie nicht als Druckdatei taugt. */
+async function previewCanvas() {
+  const c = await posterCanvas(1100), g = c.getContext("2d");
+  g.save(); g.translate(c.width / 2, c.height / 2); g.rotate(-Math.PI / 5);
+  g.font = "700 90px Inter, Arial, sans-serif"; g.textAlign = "center"; g.fillStyle = "rgba(128,128,128,0.30)";
+  for (let y = -1100; y <= 1100; y += 280) g.fillText("VORSCHAU · SPURWERK", 0, y);
+  g.restore();
+  return c;
+}
+
+$("#mockup").onclick = (e) => busy(e.currentTarget, "Wird erstellt …", async () => {
+  (await mockupCanvas()).toBlob((b) => download(b, `${slug()}-produktbild.png`), "image/png");
   $("#exportHint").textContent = "Produktbild 2000 × 2000 Pixel erstellt.";
 });
 
+/* ---------- Steuerung per Skript (tools/render.js) ---------- */
+// Beispiel: await spurwerk.load({ sport: "run", gpx: { main: "<gpx …>" }, theme: "papier", text: { title: "Stadtlauf" } })
+window.spurwerk = {
+  async load(cfg) {
+    await ready;
+    state.sport = cfg.sport || "run";
+    $$("#sport button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === state.sport));
+    $$("[data-for]").forEach((el) => (el.hidden = !el.dataset.for.split(" ").includes(state.sport)));
+    if (cfg.theme) state.theme = cfg.theme;
+    Object.assign(state.opts, cfg.opts || {});
+    if (cfg.colorBy) state.opts.colorBy = cfg.colorBy;
+    for (const [k, v] of Object.entries(cfg.text || {})) { const el = $(`[data-t="${k}"]`); if (el) el.value = v; }
+    for (const [slot, txt] of Object.entries(cfg.gpx || {})) state.data[slot] = parseGPX(txt);
+    if (cfg.hybrid) { Object.assign(state.data.hybrid, cfg.hybrid); syncHybridInputs(); }
+    const a = state.data.main;
+    if (cfg.gpx?.main && a?.start && !cfg.text?.date) $('[data-t="date"]').value = a.start.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+    await refreshMaps();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    return { mapStatus: $("#mapStatus").textContent || "ok", km: a ? +(a.total / 1000).toFixed(2) : null };
+  },
+  svg: () => svgWithFonts(),
+  png: async (format = "A3") => (await posterCanvas(PX[format])).toDataURL("image/png"),
+  mockup: async () => (await mockupCanvas()).toDataURL("image/png"),
+  preview: async () => (await previewCanvas()).toDataURL("image/jpeg", 0.85),
+};
+
 /* ---------- Start ---------- */
 buildHybridInputs();
-setSport("run");
+const ready = setSport("run");

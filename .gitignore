@@ -1,2 +1,14 @@
 .DS_Store
 *.zip
+node_modules/
+
+# Kundendaten – niemals committen
+orders/*
+!orders/README.md
+orders/**/*.gpx
+
+# Erzeugte Bilder
+produktbilder/
+
+.env
+.env.*

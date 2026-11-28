@@ -1,0 +1,42 @@
+# SPURWERK – Projektwissen für Claude
+
+SPURWERK verkauft **Daten-Poster für Ausdauersportler**: Aus der GPX-Datei eines Laufs, einer Radtour oder eines Triathlons wird ein Kunstdruck. Die Strecke liegt auf einer OpenStreetMap-Karte, dazu kommen Titel, Kennzahlen und das Höhenprofil.
+Slogan: „Deine Strecke als Kunstwerk.“ Betreiber: Vincent, Elektriker-Azubi aus der Region Reutlingen. Er betreibt das als Nebengewerbe. Verkauft wird zuerst über **Etsy**, als digitaler Download (PNG/PDF). Druck per Print-on-Demand kommt später.
+
+## Wer ich bin und wie du mit mir arbeitest
+- Ich bin Einsteiger im Programmieren und arbeite per „Vibe Coding“. Erklär kurz und auf Deutsch, ohne Fachchinesisch.
+- Mach lieber **kleine, sichere Schritte** und zeig mir das Ergebnis. Riesige Umbauten auf einmal lieber nicht.
+- Nach jeder sichtbaren Änderung am Poster: **rendern und das Bild anschauen** (siehe „Prüfen“), bevor du sagst, dass es fertig ist.
+- Sag ehrlich, wenn etwas nicht getestet ist oder nicht funktioniert hat.
+- Commit-Nachrichten auf Deutsch. Pushen nur, wenn ich es sage.
+
+## Technik (kein Build-Schritt, reines HTML/JS)
+| Datei | Zweck |
+|---|---|
+| `index.html`, `css/style.css` | Generator-Oberfläche |
+| `js/app.js` | Steuerung, Export (PNG/PDF/SVG/Produktbild/Vorschau), Skript-API `window.spurwerk` |
+| `js/poster.js` | Poster-Layouts (`single`, `triathlon`, `hybrid`) und Farbthemen `THEMES` |
+| `js/map.js` | Kartendaten von der Overpass-API laden und zeichnen |
+| `js/gpx.js` | GPX einlesen, Kennzahlen, Splits, Demo-Strecken |
+| `tools/serve.js` | lokaler Server (`npm run dev` → http://localhost:8000) |
+| `tools/render.js` | Bestellung rendern: `npm run render -- orders/<nr>/auftrag.json` |
+| `tools/neue-bestellung.js` | Bestellordner anlegen: `npm run neue-bestellung -- "Name" run` |
+| `tools/produktbilder.js` | Etsy-Bilder aller Themen: `npm run produktbilder` |
+| `tools/make_demos.py` | Demo-Strecken neu erzeugen (braucht Internet) |
+
+Einrichtung einmalig: `npm install` und `npx playwright install chromium`.
+Poster-Koordinaten: 2100 × 2970 (DIN-A-Verhältnis). Sportarten: `run`, `trail`, `bike`, `tri`, `hybrid`.
+
+## Prüfen
+- Visuell: `npm run produktbilder -- run` und die Bilder in `produktbilder/` ansehen. Bei Design-Änderungen alle fünf Sportarten und mindestens ein helles und ein dunkles Thema prüfen.
+- Bestellung: `npm run render -- orders/<nr>/auftrag.json`. Wenn „Ohne Karte gerendert“ erscheint, **nicht liefern**: erneut versuchen.
+
+## Feste Regeln (nicht brechen)
+1. **Kundendaten bleiben privat.** Alles in `orders/` (GPX-Dateien, Namen, Poster) wird nie committet, nie hochgeladen und nicht an fremde Dienste geschickt. `orders/` steht in `.gitignore`. GPX-Dateien können die Wohnadresse verraten.
+2. **Keine fremden Marken.** Nie „HYROX“, „IRONMAN“, „Strava“, „Garmin“ oder Veranstalter-Logos ins Design, in Produktnamen, Etsy-Titel oder Tags. Erlaubt sind neutrale Begriffe (Halbmarathon, Triathlon, Hybrid Race) und „funktioniert mit GPX-Dateien von Garmin, Strava …“ nur in der Beschreibung. Den Rennnamen trägt der Kunde selbst als Titel ein.
+3. **OpenStreetMap-Hinweis** („Kartendaten © OpenStreetMap-Mitwirkende“) muss auf jedem Poster mit Karte stehen. Er darf nicht entfernt werden, das verlangt die ODbL-Lizenz.
+4. **Vorschau vor Lieferung:** Der Kunde bekommt zuerst `vorschau.jpg` mit Wasserzeichen. Die Druckdateien gibt es erst nach seiner Freigabe.
+5. Keine Rechts- oder Steuerberatung als Tatsache ausgeben. Hinweise immer mit „bitte prüfen lassen“.
+
+## Skills (Slash-Befehle in Claude Code)
+`/bestellung` · `/etsy-angebot` · `/produktbilder` · `/social-post` · `/kundenservice` · `/rechtscheck` · `/design-aenderung` · `/finanzen`

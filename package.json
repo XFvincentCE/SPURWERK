@@ -1,0 +1,15 @@
+{
+  "name": "spurwerk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SPURWERK – Daten-Poster für Ausdauersportler",
+  "scripts": {
+    "dev": "node tools/serve.js",
+    "render": "node tools/render.js",
+    "produktbilder": "node tools/produktbilder.js",
+    "neue-bestellung": "node tools/neue-bestellung.js"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}

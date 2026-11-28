@@ -12,8 +12,10 @@ Strecke nach Tempo, Herzfrequenz oder Höhe eingefärbt.
 - **Hybrid Race:** 8 Läufe und 8 Stationen mit Zeiten. Stationsnamen sind frei änderbar, es gibt keine GPX-Datei, weil in der Halle gelaufen wird.
 
 ## Starten
+Einrichtung und alle Befehle: **[docs/SETUP.md](docs/SETUP.md)**
+
 ```bash
-python -m http.server 8000
+npm run dev
 ```
 Dann http://localhost:8000 öffnen. Das Tool läuft komplett im Browser. GPX-Dateien werden nirgendwo hochgeladen.
 

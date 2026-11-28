@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run dev)",
+      "Bash(npm run render *)",
+      "Bash(npm run produktbilder)",
+      "Bash(npm run produktbilder *)",
+      "Bash(npm run neue-bestellung *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "ask": [
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git add -f *)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}
