@@ -1,0 +1,1 @@
+# Hier liegen die Poly-Haven-Dateien (siehe blender/README.md). Wird nicht committet.

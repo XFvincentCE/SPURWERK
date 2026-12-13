@@ -1,0 +1,1 @@
+# Hier liegen die Poster-Bilder neon.png, holz.png, hell.png (siehe blender/README.md).

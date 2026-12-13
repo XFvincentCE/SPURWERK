@@ -12,3 +12,7 @@ orders/**/*.gpx
 
 .env
 .env.*
+
+# Blender: Poly-Haven-Dateien sind zu groß fürs Repo (Anleitung: blender/README.md)
+/blender/assets/*
+!/blender/assets/LIESMICH.txt
