@@ -26,7 +26,13 @@ Hier entstehen fotorealistische Wandbilder der Poster: ein echter Raum mit Sonne
 
 Alle Dateien sind **CC0**: gemeinfrei, auch kommerziell frei nutzbar, keine Namensnennung nötig. Die Autoren stehen trotzdem unten als Nachweis.
 
-So lädst du eine Datei:
+**Am einfachsten automatisch** (lädt alles in die richtigen Ordner, ca. 385 MB, überspringt Vorhandenes):
+
+```
+python blender/assets_laden.py
+```
+
+Oder von Hand – so lädst du eine Datei:
 1. Den Link öffnen.
 2. Oben rechts die Auflösung **2K** wählen.
 3. Das Format aus der Tabelle wählen und herunterladen.
@@ -97,11 +103,17 @@ blender/assets/modelle/potted_plant_02/
 
 ## Schritt 2: Poster-Bilder ablegen
 
-Lege in `blender/poster/` diese drei Bilder ab, jeweils im Hochformat 1 : 1,414 (z. B. 2480 × 3508 px für A4 in 300 dpi):
+Die drei Bilder in `blender/poster/` erzeugt der Generator selbst (Demo-Lauf, A4 mit 300 dpi):
 
-- `neon.png`
-- `holz.png`
-- `hell.png`
+```
+node blender/poster_erzeugen.js
+```
+
+| Datei | Farbthema im Generator |
+|---|---|
+| `neon.png` | `nacht` |
+| `holz.png` | `salbei` |
+| `hell.png` | `papier` |
 
 Wichtig:
 - Nur Demo-Strecken verwenden, **keine Kundendaten aus `orders/`**.
@@ -111,13 +123,36 @@ Wichtig:
 
 ## Schritt 3 und später: Rendern
 
-(Diese Anleitung wird ergänzt, sobald `szene.py` und `render_alle.py` fertig sind.)
+Blender liegt bei Vincent als portable Version hier (kein Installieren nötig, zum Entfernen einfach den Ordner löschen):
+`C:\Users\Vincent\Tools\blender-4.2.23-windows-x64\blender.exe`
+
+**Ein einzelnes Bild** (Szene bauen und rendern):
+
+```
+blender -b -P blender/szene.py -- --poster neon --rahmen eiche --wand putz --schnell --bild test.png
+```
+
+| Option | Werte (Standard fett) |
+|---|---|
+| `--poster` | **neon**, holz, hell |
+| `--rahmen` | **eiche**, nussbaum, schwarz, weiss |
+| `--wand` | **putz**, beton, ziegel |
+| `--groesse` | A4, **A3**, A2 |
+| `--ohne-passepartout` | Passepartout weglassen |
+| `--moebel` | **tisch**, sideboard |
+| `--kamera` | **vorne** (50 mm, f/2.8), nah (35° auf die Rahmenecke) |
+| `--format` | **hoch** (2000 × 2500), quer (1920 × 1080) |
+| `--schnell` | 64 Samples, halbe Auflösung (zum Testen, ca. 10 s) |
+| `--speichern datei.blend` | Szene speichern, um sie in Blender anzuschauen |
+
+Ohne `--schnell`: 384 Samples, volle Auflösung. Gerendert wird auf der Grafikkarte (sonst CPU).
+Fehlt eine Asset-Datei, nimmt das Skript einen grauen Ersatz und schreibt eine Meldung – es bricht nicht ab.
+
+**Alle Varianten** (kommt mit `render_alle.py`):
 
 ```
 blender -b -P blender/render_alle.py -- --schnell
 ```
-
-`--schnell` heißt: 64 Samples und halbe Auflösung, nur zum Testen.
 
 ---
 
