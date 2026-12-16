@@ -235,6 +235,8 @@ window.spurwerk = {
   png: async (format = "A3") => (await posterCanvas(PX[format])).toDataURL("image/png"),
   mockup: async () => (await mockupCanvas()).toDataURL("image/png"),
   preview: async () => (await previewCanvas()).toDataURL("image/jpeg", 0.85),
+  // Ohne Wasserzeichen, klein – nur für Website-Bilder aus den Demo-Strecken (tools/website-poster.js)
+  shopImage: async (w = 800) => (await posterCanvas(w)).toDataURL("image/jpeg", 0.86),
 };
 
 /* ---------- Start ---------- */

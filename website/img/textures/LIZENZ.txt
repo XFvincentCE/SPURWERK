@@ -1,0 +1,14 @@
+LIZENZ – Foto-Texturen und Raumfoto (HDRI) in diesem Ordner
+
+Alle Dateien stammen von **Poly Haven** (https://polyhaven.com) und stehen unter **CC0** (gemeinfrei, auch kommerziell frei nutzbar, keine Namensnennung nötig). Die Namen stehen hier trotzdem, als Nachweis der Herkunft.
+
+| Datei | Original | Autor/in |
+|---|---|---|
+| nussbaum_* | American Walnut Veneer (american_walnut_veneer) | Jenelle van Heerden |
+| eiche_* | Oak Veneer 01 (oak_veneer_01) | Jenelle van Heerden |
+| schwarzeiche_* | Black Oak Veneer (black_oak_veneer) | Jenelle van Heerden |
+| putz_* | White Stucco (white_stucco) | Amal Kumar |
+| boden_* | Wood Floor (wood_floor) | Dimitrios Savva |
+| raum.hdr | Brown Photostudio 07 (brown_photostudio_07), 1K | Sergej Majboroda |
+
+`_diff` = Farbfoto, `_nor` = Relief (Normal Map, OpenGL). Heruntergeladen am 13.12.2026, neu komprimiert.

@@ -22,6 +22,9 @@ Slogan: „Deine Strecke als Kunstwerk.“ Betreiber: Vincent, Elektriker-Azubi 
 | `tools/render.js` | Bestellung rendern: `npm run render -- orders/<nr>/auftrag.json` |
 | `tools/neue-bestellung.js` | Bestellordner anlegen: `npm run neue-bestellung -- "Name" run` |
 | `tools/produktbilder.js` | Etsy-Bilder aller Themen: `npm run produktbilder` |
+| `tools/website-poster.js` | Poster-Bilder ohne Wasserzeichen für die Website (`website/img/posters/`): `npm run website-poster` |
+| `website/studio3d.js` | Wand-Studio der Website in echtem 3D (Three.js, lokal in `website/vendor/three/`, MIT-Lizenz). Holz, Putz, Boden und Raumfoto sind echte CC0-Fotos von Poly Haven in `website/img/textures/` (Lizenz in `LIZENZ.txt`); Animationen mit GSAP (lokal in `website/vendor/gsap/`) |
+| `tools/texturen.py` | Holz- und Putz-Texturen für die Website erzeugen (`website/img/tex/`) |
 | `tools/make_demos.py` | Demo-Strecken neu erzeugen (braucht Internet) |
 
 Einrichtung einmalig: `npm install` und `npx playwright install chromium`.

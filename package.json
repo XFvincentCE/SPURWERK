@@ -7,9 +7,12 @@
     "dev": "node tools/serve.js",
     "render": "node tools/render.js",
     "produktbilder": "node tools/produktbilder.js",
+    "website-poster": "node tools/website-poster.js",
     "neue-bestellung": "node tools/neue-bestellung.js"
   },
   "devDependencies": {
-    "playwright": "1.49.1"
+    "gsap": "^3.15.1",
+    "playwright": "1.49.1",
+    "three": "^0.186.0"
   }
 }
