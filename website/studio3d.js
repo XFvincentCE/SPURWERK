@@ -418,6 +418,7 @@ function start() {
         crossfade(t);
       });
     }
+    if (s.wall.startsWith("foto-")) { dirty = true; return; } // Raumfoto (fotoraum.js) zeigt sich statt 3D
     const isSlats = s.wall === "slats";
     slats.visible = isSlats; plaster.visible = !isSlats;
     wallZ = isSlats ? 0.022 : 0;

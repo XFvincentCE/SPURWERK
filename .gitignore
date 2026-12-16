@@ -69,3 +69,4 @@ orders/**/*.gpx
 /.windsurf/
 /.zcode/
 /.zencoder/
+__pycache__/

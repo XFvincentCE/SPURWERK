@@ -255,6 +255,22 @@ h3 { font-size: 19px; font-weight: 500; letter-spacing: -.005em; margin-bottom: 
 /* Echtes 3D (studio3d.js): Leinwand über dem Raum, gezeichnete Ebenen werden ausgeblendet */
 .room-3d { inset: 0; width: 100%; height: 100%; display: block; z-index: 5; }
 .room.has-3d > :not(.room-3d):not(.room-size) { display: none; }
+/* Echte Raumfotos (fotoraum.js): Foto füllt den Raum, Poster wird mit dem Licht multipliziert, Glas-Spiegelung addiert */
+.room.is-photo { aspect-ratio: 4 / 5; }
+.room-photo { display: none; inset: 0; z-index: 7; isolation: isolate; background: #111; }
+.room.is-photo > .room-photo { display: block !important; }
+.room.is-photo > :not(.room-photo):not(.room-size) { display: none !important; }
+.room-photo-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.room-photo-poster { position: absolute; }
+.room-photo-poster img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rp-poster { mix-blend-mode: multiply; }
+.rp-glas { mix-blend-mode: plus-lighter; }
+@supports not (mix-blend-mode: plus-lighter) { .rp-glas { mix-blend-mode: screen; } }
+.room-photo-note { position: absolute; right: 16px; bottom: 16px; padding: 7px 12px; border-radius: 100px; background: rgba(17,15,13,.7); color: var(--text); font: 500 11px/1 "Geist Mono", monospace; letter-spacing: .08em; text-transform: uppercase; }
+.room.is-photo .room-size { z-index: 8; }
+.swatch-break { flex-basis: 100%; margin-top: 4px; font: 500 11px "Geist Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.swatch.swatch-photo { background: var(--img) 20% 20% / cover, #888; }
+.swatch.swatch-photo::after { display: none; }
 .room-size { z-index: 6; pointer-events: none; left: 16px; top: 16px; padding: 7px 12px; border-radius: 100px; background: rgba(17,15,13,.7); backdrop-filter: blur(6px); color: var(--text); font: 500 11px/1 "Geist Mono", monospace; letter-spacing: .1em; text-transform: uppercase; }
 
 .config-panel .h2 { margin-bottom: 18px; }
