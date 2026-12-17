@@ -164,6 +164,32 @@
         <h2 class="h2">See it on <em>your wall.</em></h2>
         <p class="config-price"><strong id="cfg-price">€24</strong><span class="muted">incl. preview and corrections</span></p>
 
+        <!-- Eigene Aktivität: Datei wird nur im Browser gelesen (upload.js), nie hochgeladen -->
+        <fieldset class="option upload" id="upload">
+          <legend>Your route <span id="up-name">Example</span></legend>
+          <label class="drop" id="up-drop">
+            <input type="file" id="up-file" accept=".gpx,.tcx,.fit,.gz">
+            <span class="drop-icon" aria-hidden="true">↑</span>
+            <span class="drop-text"><strong>Upload your activity</strong><small>GPX, TCX or FIT. The file stays on your device.</small></span>
+          </label>
+          <p class="up-status" id="up-status" role="status" hidden></p>
+          <div class="up-fields" id="up-fields" hidden>
+            <label>Title<input type="text" data-up="title" maxlength="40" placeholder="City Half Marathon"></label>
+            <label>Place<input type="text" data-up="location" maxlength="40" placeholder="Reutlingen"></label>
+            <label>Date<input type="text" data-up="date" maxlength="30"></label>
+            <label>Name<input type="text" data-up="athlete" maxlength="30" placeholder="Optional"></label>
+            <button type="button" class="up-remove" id="up-remove">Remove my route</button>
+          </div>
+          <details class="howto">
+            <summary>How do I get my file?</summary>
+            <ol>
+              <li><b>Strava:</b> open the activity in a web browser (the app has no export), click “…” and choose “Export GPX”.</li>
+              <li><b>Watch or bike computer apps:</b> open the activity, choose Export or Share and pick GPX or FIT.</li>
+              <li>Then drop the file here. You can change title, place and date afterwards.</li>
+            </ol>
+          </details>
+        </fieldset>
+
         <!-- TODO: Preise pro Größe an deine Etsy-Preise anpassen (data-price) -->
         <fieldset class="option">
           <legend>Discipline <span id="cfg-sport-name">Running</span></legend>
@@ -200,7 +226,8 @@
         <p class="opt-fixed">Shown in a black wooden frame on a dark grey wall.</p>
 
         <!-- TODO: hier den Link zu deinem Etsy-Shop eintragen -->
-        <a href="https://www.etsy.com/" class="btn btn-brass btn-block" target="_blank" rel="noopener">Order on Etsy <span class="arrow">↗</span></a>
+        <a href="https://www.etsy.com/" id="cfg-buy" class="btn btn-brass btn-block" target="_blank" rel="noopener">Order on Etsy <span class="arrow">↗</span></a>
+        <p class="up-note" id="up-note" hidden></p>
         <ul class="config-notes">
           <li>After ordering, send your GPX file via message.</li>
           <li>You get a preview first, then the print file.</li>
@@ -372,5 +399,6 @@
 <!-- 3D-Wand-Studio: Three.js liegt lokal in vendor/three (kein fremder Server) -->
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
 <script type="module" src="studio3d.js"></script>
+<script type="module" src="upload.js"></script>
 </body>
 </html>

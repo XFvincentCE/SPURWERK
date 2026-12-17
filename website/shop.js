@@ -61,15 +61,19 @@ const studio = (function () {
     document.getElementById("cfg-price").textContent = "€" + (+s.size.dataset.price + +s.sport.dataset.extra);
     document.getElementById("room-size").textContent = s.size.dataset.label;
     frame.style.setProperty("--w", s.size.dataset.w);
-    swap(img, posterSrc(s.sport.dataset.key, s.theme.dataset.key));
-    // Für den 3D-Raum (studio3d.js): aktuelle Auswahl bekannt geben
+    const sport = s.sport.dataset.key, theme = s.theme.dataset.key;
+    // Eigene hochgeladene Strecke (upload.js) hat Vorrang vor dem Beispielposter
+    const poster = window.spurCustom?.poster(sport, theme) || posterSrc(sport, theme);
+    swap(img, poster);
+    // Für den 3D-Raum (studio3d.js) und upload.js: aktuelle Auswahl bekannt geben
     window.studioState = {
-      poster: posterSrc(s.sport.dataset.key, s.theme.dataset.key),
-      widthCm: +s.size.dataset.w, // Rahmen (schwarzes Holz) und Steinwand sind fest
+      poster, sport, theme, size: s.size.dataset.value,
+      widthCm: +s.size.dataset.w, // Rahmen (schwarzes Holz) und Wand sind fest
     };
     dispatchEvent(new CustomEvent("studio:change", { detail: window.studioState }));
   }
   update();
+  window.studioRefresh = update; // upload.js meldet so ein neues eigenes Poster
 
   function pick(group, btn) {
     group.querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b === btn));

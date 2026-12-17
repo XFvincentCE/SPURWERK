@@ -18,6 +18,8 @@ Slogan: „Deine Strecke als Kunstwerk.“ Betreiber: Vincent, Elektriker-Azubi 
 | `js/poster.js` | Poster-Layouts (`single`, `triathlon`, `hybrid`) und Farbthemen `THEMES` |
 | `js/map.js` | Kartendaten von der Overpass-API laden und zeichnen |
 | `js/gpx.js` | GPX einlesen, Kennzahlen, Splits, Demo-Strecken |
+| `js/activity.js`, `js/fit.js` | Aktivitätsdatei lesen: GPX, TCX, FIT (auch .gz) – für den Upload auf der Website |
+| `website/upload.js` | Website: Kunde lädt seine Aktivität hoch → Poster mit Wasserzeichen im Wand-Studio; im Shopify-Shop landen die Angaben im Warenkorb. Test: `tools/test/upload.mjs`, `tools/test/activity.test.mjs` |
 | `tools/serve.js` | lokaler Server (`npm run dev` → http://localhost:8000) |
 | `tools/render.js` | Bestellung rendern: `npm run render -- orders/<nr>/auftrag.json` |
 | `tools/neue-bestellung.js` | Bestellordner anlegen: `npm run neue-bestellung -- "Name" run` |

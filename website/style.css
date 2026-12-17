@@ -855,3 +855,31 @@ details p { font-size: 16px; }
 
 /* Wand-Studio: Rahmen und Wand sind fest (schwarzes Holz, glatte dunkelgraue Wand) */
 .opt-fixed { margin: 4px 0 22px; font-size: 14px; color: var(--muted); }
+
+/* ---------- Eigene Aktivität hochladen (upload.js) ---------- */
+.upload .drop { position: relative; display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1.5px dashed rgba(15,20,30,.22); border-radius: 18px; background: #fff; cursor: pointer; transition: border-color .2s, background .2s; }
+.upload .drop:hover, .upload .drop.is-over { border-color: var(--ink); background: #fafbfc; }
+.upload .drop:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.upload .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.drop-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #fff; background: linear-gradient(180deg, #2c2d31, #000); font: 700 18px/1 Inter, sans-serif; }
+.drop-text { display: grid; gap: 2px; }
+.drop-text strong { font-size: 16px; letter-spacing: -.02em; }
+.drop-text small { font-size: 13px; color: var(--muted); }
+.upload.has-route .drop { padding: 10px 14px; }
+.upload.has-route .drop-text strong::after { content: " (replace)"; font-weight: 400; color: var(--muted); }
+.up-status { margin: 10px 2px 0; font-size: 14px; color: var(--muted); }
+.up-status.is-error, .up-note { color: #b3261e; }
+.up-note { margin: 10px 2px 0; font-size: 14px; }
+.up-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.up-fields label { display: grid; gap: 4px; font: var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-size: 11px; }
+.up-fields input { width: 100%; padding: 10px 12px; border: 1px solid rgba(15,20,30,.12); border-radius: 12px; background: #fff; font: 400 15px/1.3 Inter, sans-serif; letter-spacing: -.01em; color: var(--ink); text-transform: none; }
+.up-fields input:focus { outline: 2px solid var(--ink); outline-offset: 1px; border-color: transparent; }
+.up-remove { grid-column: 1 / -1; justify-self: start; padding: 4px 0; border: 0; background: none; font-size: 14px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+.up-remove:hover { color: var(--ink); }
+details.howto { margin-top: 12px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+details.howto summary { font-size: 14px; font-weight: 500; color: var(--muted); justify-content: flex-start; }
+details.howto summary::after { font-size: 16px; color: var(--muted); }
+details.howto ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+details.howto b { color: var(--ink); font-weight: 600; }
+@media (max-width: 520px) { .up-fields { grid-template-columns: 1fr; } }
+.up-retry { margin-left: 4px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline; cursor: pointer; }
