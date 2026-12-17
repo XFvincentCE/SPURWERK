@@ -21,6 +21,7 @@
   const poster = ebene.querySelector(".rp-poster");
   const glas = ebene.querySelector(".rp-glas");
   const hinweis = ebene.querySelector(".room-photo-note");
+  room.append(hinweis); // Hinweis an den Raum hängen, damit er sichtbar bleibt, auch wenn das Foto unten abgeschnitten ist
 
   function passend(wand, rahmen, groesse, pp) {
     const name = `${wand}-${rahmen}-${groesse}-${pp}`;
@@ -41,12 +42,28 @@
     const { e, genau } = treffer;
     const [l, o, b, h] = e.poster;
     Object.assign(slot.style, { left: l + "%", top: o + "%", width: b + "%", height: h + "%" });
+    aktuell = e.poster;
+    zoomen();
     bg.src = "mockups/" + e.bild;
     glas.src = "mockups/" + e.glas;
     poster.src = s.poster;
     hinweis.hidden = genau;
     hinweis.textContent = s.frame === "none" ? "Photo view always shows a frame" : "Closest photo for this combination";
   }
+
+  // Auf das Poster zoomen: Poster füllt ca. 58 % der Höhe, steht in der Mitte; das Foto deckt den Raum immer ganz ab.
+  let aktuell = null;
+  function zoomen() {
+    if (!aktuell) return;
+    const [l, o, b, h] = aktuell;
+    const W = room.clientWidth, H = room.clientHeight;
+    const z = Math.min(2.2, Math.max(1, H / W, (0.58 * H) / ((h / 100) * 1.25 * W)));
+    const Wp = W * z, Hp = Wp * 1.25;
+    const x = Math.min(0, Math.max(W - Wp, W / 2 - ((l + b / 2) / 100) * Wp));
+    const y = Math.min(0, Math.max(H - Hp, H / 2 - ((o + h / 2) / 100) * Hp));
+    Object.assign(ebene.style, { width: Wp + "px", left: x + "px", top: y + "px" });
+  }
+  new ResizeObserver(zoomen).observe(room);
 
   addEventListener("studio:change", (e) => zeigen(e.detail));
 

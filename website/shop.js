@@ -51,26 +51,21 @@ const studio = (function () {
   if (!room) return null;
   const frame = document.getElementById("room-frame");
   const img = document.getElementById("cfg-img");
-  const mat = document.getElementById("cfg-mat");
   const active = (g) => document.querySelector(`[data-group="${g}"] .is-active`);
   const state = {};
-  for (const g of ["sport", "theme", "size", "frame", "wall"]) state[g] = active(g);
+  for (const g of ["sport", "theme", "size"]) state[g] = active(g);
 
   function update() {
     const s = state;
-    for (const g of ["sport", "theme", "size", "frame", "wall"]) document.getElementById(`cfg-${g}-name`).textContent = s[g].dataset.value;
+    for (const g of ["sport", "theme", "size"]) document.getElementById(`cfg-${g}-name`).textContent = s[g].dataset.value;
     document.getElementById("cfg-price").textContent = "€" + (+s.size.dataset.price + +s.sport.dataset.extra);
     document.getElementById("room-size").textContent = s.size.dataset.label;
     frame.style.setProperty("--w", s.size.dataset.w);
-    frame.className = `pframe room-frame f-${s.frame.dataset.key}` + (mat.checked ? "" : " no-mat");
-    const wall = s.wall.dataset.key;
-    room.classList.toggle("is-slats", wall === "slats");
-    if (wall !== "slats") room.style.setProperty("--wall", wall);
     swap(img, posterSrc(s.sport.dataset.key, s.theme.dataset.key));
     // Für den 3D-Raum (studio3d.js): aktuelle Auswahl bekannt geben
     window.studioState = {
       poster: posterSrc(s.sport.dataset.key, s.theme.dataset.key),
-      widthCm: +s.size.dataset.w, frame: s.frame.dataset.key, mat: mat.checked, wall: wall,
+      widthCm: +s.size.dataset.w, // Rahmen (schwarzes Holz) und Steinwand sind fest
     };
     dispatchEvent(new CustomEvent("studio:change", { detail: window.studioState }));
   }
@@ -88,7 +83,6 @@ const studio = (function () {
       if (btn) pick(group, btn);
     });
   });
-  mat.addEventListener("change", update);
 
   // Von außen setzen (Klick auf die Galeriewand)
   return function set(sport, theme) {
@@ -155,3 +149,5 @@ document.querySelectorAll(".nook[data-sport]").forEach((nook) => {
   }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
   items.forEach((el) => io.observe(el));
 })();
+
+

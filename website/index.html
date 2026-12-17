@@ -3,15 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>SPURWERK – Your route as a work of art</title>
 <meta name="description" content="Personalised data posters for runners, cyclists and triathletes: your GPX file becomes an art print with map, stats and elevation profile.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<!-- Schriften Inter und Geist Mono liegen lokal in vendor/fonts (kein fremder Server, OFL-Lizenz) -->
+<link rel="preload" href="vendor/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- Warmes Licht, das der Maus folgt -->
-<div class="glow" aria-hidden="true"></div>
 
 <!-- ================= NAVIGATION ================= -->
 <header class="nav">
@@ -29,47 +28,31 @@
 </header>
 
 <main>
-  <!-- ================= HERO: Lamellenwand aus Nussbaum ================= -->
-  <section class="hero slats">
-    <div class="hero-shade"></div>
+  <!-- ================= HERO: Sprint-Foto groß, Text weiß ================= -->
+  <section class="hero">
+    <!-- Sprint-Foto groß im Hintergrund, läuft nach unten weich in die Seite aus -->
+    <div class="hero-bg" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div class="hero-text">
-        <p class="eyebrow">Personalised data posters</p>
-        <h1 class="display hero-title"><span>Your route.</span> <em>As a work of art.</em></h1>
-        <p class="lead">Run, ride or triathlon: your GPX file becomes an art print with a real street map, your numbers and the elevation profile.</p>
+        <h1 class="hero-title">Your route.<br>As a work of art.</h1>
+        <p class="lead">Your GPX file becomes an art print with a real street map, your numbers and the elevation profile.</p>
         <div class="buttons">
-          <a href="#shop" class="btn btn-brass">Shop posters <span class="arrow">→</span></a>
-          <a href="#studio" class="btn btn-ghost">Try it on a wall</a>
+          <a href="#shop" class="btn btn-light">Shop posters</a>
+          <a href="#studio" class="btn btn-outline">Try it on a wall</a>
         </div>
-        <div class="hero-price">
-          <!-- TODO: Preis an deine Etsy-Preise anpassen -->
-          <span class="mono">From</span><strong>€24</strong><span class="muted">Digital print file · preview within 48 h</span>
-        </div>
-      </div>
-
-      <div class="hero-art scene">
-        <div class="plight" aria-hidden="true"><span></span></div>
-        <div class="pframe f-black tilt hero-frame">
-          <div class="pmat"><img src="img/posters/run-nacht.jpg" alt="SPURWERK poster in the Night design"></div>
-          <i class="glass"></i>
-        </div>
-        <!-- Echte Demo-Strecke (demo/run.json) -->
-        <svg class="hero-route" viewBox="0 0 411 600" aria-hidden="true">
-          <path id="route-path" pathLength="1" d="M113.8 378.9 L117.7 384.1 L119.1 389.8 L114.3 394.8 L98.8 398.7 L66.1 379.7 L60.0 378.9 L53.3 378.2 L46.4 376.6 L41.8 374.6 L39.0 356.0 L43.1 352.7 L46.6 349.2 L51.8 331.8 L43.0 321.2 L41.5 316.4 L40.2 310.8 L31.4 262.4 L29.8 257.8 L27.9 252.7 L26.0 244.7 L25.6 238.9 L25.7 231.6 L25.8 226.6 L26.0 220.5 L30.2 207.2 L33.2 204.1 L36.4 197.9 L42.5 175.7 L43.0 170.9 L42.8 157.2 L40.9 171.2 L20.0 192.4 L26.0 192.5 L32.3 192.5 L55.2 189.7 L60.5 187.5 L73.9 183.8 L78.8 183.8 L83.7 185.1 L88.6 187.6 L93.1 190.7 L98.0 194.1 L102.2 196.5 L124.2 203.1 L129.0 203.4 L134.7 202.7 L139.8 201.2 L149.7 182.9 L151.4 176.9 L153.0 170.9 L154.2 166.0 L155.7 160.4 L158.4 154.2 L161.7 150.7 L165.1 147.2 L168.4 143.6 L171.7 140.1 L175.1 136.7 L178.6 133.3 L182.0 129.9 L185.5 126.5 L189.4 122.6 L193.4 118.6 L197.4 114.6 L201.2 110.9 L204.9 107.2 L208.9 103.2 L212.3 99.8 L215.7 96.4 L219.3 92.9 L223.0 89.5 L226.8 86.0 L231.0 82.5 L236.0 78.4 L240.2 74.6 L240.1 61.7 L237.2 51.1 L241.0 48.0 L244.8 45.0 L262.7 33.0 L267.2 30.4 L271.6 27.7 L276.1 25.0 L280.8 22.2 L286.2 20.0 L308.1 26.9 L312.7 28.9 L317.4 31.0 L338.1 40.5 L343.1 43.9 L347.4 47.5 L351.5 52.0 L360.6 64.5 L364.5 71.0 L368.6 78.5 L371.4 83.4 L374.1 89.3 L376.3 94.9 L378.3 100.0 L380.2 105.3 L381.8 109.9 L383.4 114.4 L384.8 119.0 L386.6 125.1 L388.0 131.1 L389.1 136.6 L390.1 142.2 L390.5 148.4 L390.7 153.6 L389.5 169.2 L388.8 174.4 L388.2 179.3 L387.6 184.2 L386.9 189.0 L386.2 193.9 L385.5 198.7 L384.8 203.8 L384.2 208.8 L383.7 213.6 L383.0 218.7 L382.3 224.0 L381.8 228.8 L381.2 233.8 L380.7 239.1 L380.3 244.3 L379.9 249.0 L379.6 253.7 L379.2 258.6 L378.9 263.6 L378.6 268.6 L378.3 273.7 L378.0 278.7 L377.8 283.7 L377.5 288.7 L377.3 293.5 L377.1 298.2 L376.9 303.0 L376.7 307.9 L376.5 312.8 L376.2 317.7 L376.0 322.7 L375.8 327.8 L375.6 332.9 L375.3 338.1 L375.1 343.3 L374.9 348.2 L374.7 353.0 L374.5 357.9 L374.2 362.8 L374.0 367.6 L373.8 372.4 L373.5 377.2 L373.3 382.0 L373.1 386.9 L372.9 391.7 L372.8 396.8 L372.7 402.1 L372.7 407.0 L372.7 411.8 L372.7 417.1 L372.8 422.8 L372.8 427.6 L372.9 432.4 L373.0 437.2 L372.9 441.9 L372.7 447.3 L371.6 454.0 L370.5 459.1 L369.2 463.8 L367.6 468.9 L365.4 474.2 L363.0 479.0 L360.4 483.8 L357.8 488.2 L355.0 493.2 L352.7 498.5 L350.1 504.4 L347.4 509.7 L345.5 514.8 L340.2 526.6 L333.7 525.1 L329.9 505.0 L316.7 520.8 L312.1 518.2 L307.7 515.7 L303.1 513.3 L297.9 511.0 L293.5 509.0 L288.7 506.9 L283.7 504.7 L278.9 502.6 L274.6 500.6 L270.3 498.6 L266.0 496.6 L261.7 494.6 L257.1 492.2 L252.2 489.5 L247.7 486.8 L242.2 483.6 L237.0 479.8 L233.3 476.7 L229.5 473.2 L226.0 469.8 L222.4 465.8 L218.8 461.8 L215.5 458.2 L211.9 455.0 L207.1 451.0 L203.0 448.0 L198.4 444.8 L193.9 441.6 L189.7 438.7 L185.5 436.0 L158.7 458.9 L162.3 462.9 L165.6 467.6 L166.7 473.3 L167.6 479.0 L168.7 484.0 L169.7 488.9 L169.5 495.2 L168.2 499.9 L167.4 505.0 L167.1 519.8 L168.5 534.3 L168.5 539.0 L167.8 543.7 L166.8 548.5 L161.6 561.4 L156.4 564.9 L151.8 567.9 L147.3 570.9 L141.6 573.5 L137.0 575.0 L132.3 576.6 L127.6 578.2 L122.6 580.0 L111.8 575.2 L111.5 551.7 L110.0 547.1 L107.2 538.2 L106.1 532.7 L103.9 518.7 L103.3 514.9 L108.4 496.4 L111.4 492.0 L114.2 487.8 L118.6 481.6 L121.7 477.0 L124.7 472.9 L127.5 469.1 L156.3 437.5 L156.0 433.0 L134.5 417.6 L127.9 416.6 L122.9 414.2 L118.7 411.8 L114.2 409.2 L110.0 406.6 L100.9 397.5 L104.8 393.2 L108.0 387.5 L114.4 378.4"/>
-          <circle r="5"><animateMotion dur="14s" begin="3s" repeatCount="indefinite"><mpath href="#route-path"/></animateMotion></circle>
-        </svg>
+        <!-- TODO: Preis an deine Etsy-Preise anpassen -->
+        <p class="hero-price"><strong>From €24</strong> · Digital print file · Preview within 48 h</p>
       </div>
     </div>
-    <div class="ledge hero-ledge" aria-hidden="true"></div>
   </section>
 
   <!-- ================= BENEFITS ================= -->
   <section class="usps">
     <div class="container usp-grid">
-      <div class="usp" data-reveal><span class="usp-icon">◎</span><div><strong>Preview before delivery</strong><span>You see your poster before you get it.</span></div></div>
-      <div class="usp" data-reveal><span class="usp-icon">↺</span><div><strong>Free corrections</strong><span>If something isn't right, we change it.</span></div></div>
-      <div class="usp" data-reveal><span class="usp-icon">▭</span><div><strong>A4, A3 and A2</strong><span>PNG and PDF in print quality.</span></div></div>
-      <div class="usp" data-reveal><span class="usp-icon">✓</span><div><strong>Secure payment</strong><span>Order and pay via Etsy.</span></div></div>
+      <div class="usp" data-reveal><div><strong>Preview before delivery</strong><span>You see your poster before you get it.</span></div></div>
+      <div class="usp" data-reveal><div><strong>Free corrections</strong><span>If something isn't right, we change it.</span></div></div>
+      <div class="usp" data-reveal><div><strong>A4, A3 and A2</strong><span>PNG and PDF in print quality.</span></div></div>
+      <div class="usp" data-reveal><div><strong>Secure payment</strong><span>Order and pay via Etsy.</span></div></div>
     </div>
   </section>
 
@@ -81,16 +64,16 @@
           <p class="eyebrow">Shop</p>
           <h2 class="h2" data-reveal>Choose your <em>discipline.</em></h2>
         </div>
-        <p class="muted" data-reveal>Every poster is made from your own route. Move over a poster to flip through all five designs.</p>
+        <p class="muted" data-reveal>Every poster is made from your own route. Five disciplines, five designs.</p>
       </div>
 
-      <!-- Jede Kachel: Putzwand + Bilderleiste, Poster lehnt daran. Link zum Etsy-Angebot (TODO). -->
+      <!-- Jede Kachel: weiße Karte, Poster auf grauer Fläche. Link zum Etsy-Angebot (TODO). -->
       <div class="products">
         <article class="product" data-reveal>
           <a href="https://www.etsy.com/" target="_blank" rel="noopener" class="nook" data-sport="run">
             <span class="badge">Popular</span>
-            <div class="pframe f-walnut lean"><div class="pmat"><img src="img/posters/run-papier.jpg" alt="Running poster"></div><i class="glass"></i></div>
-            <span class="shelf"></span>
+            <div class="pframe f-none lean"><div class="pmat"><img src="img/posters/run-kontrast.jpg" alt="Running poster"></div></div>
+            
           </a>
           <div class="product-body">
             <div class="product-row"><h3>Running poster</h3><span class="price">from €24</span></div>
@@ -99,8 +82,8 @@
         </article>
         <article class="product" data-reveal>
           <a href="https://www.etsy.com/" target="_blank" rel="noopener" class="nook" data-sport="trail">
-            <div class="pframe f-oak lean"><div class="pmat"><img src="img/posters/trail-salbei.jpg" alt="Trail poster"></div><i class="glass"></i></div>
-            <span class="shelf"></span>
+            <div class="pframe f-none lean"><div class="pmat"><img src="img/posters/trail-papier.jpg" alt="Trail poster"></div></div>
+            
           </a>
           <div class="product-body">
             <div class="product-row"><h3>Trail poster</h3><span class="price">from €24</span></div>
@@ -109,8 +92,8 @@
         </article>
         <article class="product" data-reveal>
           <a href="https://www.etsy.com/" target="_blank" rel="noopener" class="nook" data-sport="bike">
-            <div class="pframe f-black lean"><div class="pmat"><img src="img/posters/bike-marine.jpg" alt="Cycling poster"></div><i class="glass"></i></div>
-            <span class="shelf"></span>
+            <div class="pframe f-none lean"><div class="pmat"><img src="img/posters/bike-kontrast.jpg" alt="Cycling poster"></div></div>
+            
           </a>
           <div class="product-body">
             <div class="product-row"><h3>Cycling poster</h3><span class="price">from €24</span></div>
@@ -119,8 +102,8 @@
         </article>
         <article class="product" data-reveal>
           <a href="https://www.etsy.com/" target="_blank" rel="noopener" class="nook" data-sport="tri">
-            <div class="pframe f-white lean"><div class="pmat"><img src="img/posters/tri-kontrast.jpg" alt="Triathlon poster"></div><i class="glass"></i></div>
-            <span class="shelf"></span>
+            <div class="pframe f-none lean"><div class="pmat"><img src="img/posters/tri-kontrast.jpg" alt="Triathlon poster"></div></div>
+            
           </a>
           <div class="product-body">
             <div class="product-row"><h3>Triathlon poster</h3><span class="price">from €29</span></div>
@@ -130,8 +113,8 @@
         <article class="product" data-reveal>
           <a href="https://www.etsy.com/" target="_blank" rel="noopener" class="nook" data-sport="hybrid">
             <span class="badge">New</span>
-            <div class="pframe f-walnut lean"><div class="pmat"><img src="img/posters/hybrid-nacht.jpg" alt="Hybrid race poster"></div><i class="glass"></i></div>
-            <span class="shelf"></span>
+            <div class="pframe f-none lean"><div class="pmat"><img src="img/posters/hybrid-nacht.jpg" alt="Hybrid race poster"></div></div>
+            
           </a>
           <div class="product-body">
             <div class="product-row"><h3>Hybrid race poster</h3><span class="price">from €29</span></div>
@@ -147,20 +130,13 @@
     </div>
   </section>
 
-  <!-- ================= RUHIGES LAUFBAND ================= -->
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <span>Running</span><i></i><span>Trail</span><i></i><span>Cycling</span><i></i><span>Triathlon</span><i></i><span>Hybrid Race</span><i></i><span>Half marathon</span><i></i><span>Marathon</span><i></i><span>Gran fondo</span><i></i>
-      <span>Running</span><i></i><span>Trail</span><i></i><span>Cycling</span><i></i><span>Triathlon</span><i></i><span>Hybrid Race</span><i></i><span>Half marathon</span><i></i><span>Marathon</span><i></i><span>Gran fondo</span><i></i>
-    </div>
-  </div>
 
   <!-- ================= WALL STUDIO (Konfigurator) ================= -->
   <section class="section section-alt" id="studio">
     <div class="container configurator">
       <div class="config-preview">
         <!-- Raum: 1 Einheit = 1 cm. Poster, Rahmen und Möbel maßstabsgetreu. Ebenen bewegen sich mit der Maus. -->
-        <div class="room is-slats" id="room" style="--wall:#d9cfc0">
+        <div class="room" id="room" style="--wall:#4a4b4e">
           <div class="room-wall"></div>
           <div class="room-light"></div>
           <div class="pframe f-black room-frame" id="room-frame" style="--w:21">
@@ -220,33 +196,8 @@
           </div>
         </fieldset>
 
-        <!-- Rahmen, Passepartout und Wand sind nur Vorschau – sie ändern den Preis nicht. -->
-        <fieldset class="option">
-          <legend>Frame <span id="cfg-frame-name">Black</span> <em class="opt-note">preview only</em></legend>
-          <div class="chips" data-group="frame">
-            <button type="button" class="chip is-active" data-value="Black" data-key="black">Black</button>
-            <button type="button" class="chip" data-value="Walnut" data-key="walnut">Walnut</button>
-            <button type="button" class="chip" data-value="Oak" data-key="oak">Oak</button>
-            <button type="button" class="chip" data-value="White" data-key="white">White</button>
-            <button type="button" class="chip" data-value="No frame" data-key="none">No frame</button>
-          </div>
-          <label class="toggle"><input type="checkbox" id="cfg-mat" checked><span></span>Mat border (passe-partout)</label>
-        </fieldset>
-
-        <fieldset class="option">
-          <legend>Wall <span id="cfg-wall-name">Walnut slats</span></legend>
-          <div class="swatches" data-group="wall">
-            <button type="button" class="swatch swatch-wood is-active" data-value="Walnut slats" data-key="slats" aria-label="Walnut slats"></button>
-            <button type="button" class="swatch swatch-flat" data-value="Warm plaster" data-key="#d9cfc0" style="--bg:#d9cfc0" aria-label="Warm plaster"></button>
-            <button type="button" class="swatch swatch-flat" data-value="Charcoal" data-key="#3b3734" style="--bg:#3b3734" aria-label="Charcoal"></button>
-            <button type="button" class="swatch swatch-flat" data-value="Sage" data-key="#8e9985" style="--bg:#8e9985" aria-label="Sage"></button>
-            <button type="button" class="swatch swatch-flat" data-value="Clay" data-key="#a4654c" style="--bg:#a4654c" aria-label="Clay"></button>
-            <span class="swatch-break" hidden>Real room photo</span>
-            <button type="button" class="swatch swatch-photo" data-value="Sunny plaster · photo" data-key="foto-putz" style="--img:url(mockups/wand-putz.jpg)" aria-label="Sunny plaster, photo" hidden></button>
-            <button type="button" class="swatch swatch-photo" data-value="Concrete · photo" data-key="foto-beton" style="--img:url(mockups/wand-beton.jpg)" aria-label="Concrete, photo" hidden></button>
-            <button type="button" class="swatch swatch-photo" data-value="Brick · photo" data-key="foto-ziegel" style="--img:url(mockups/wand-ziegel.jpg)" aria-label="Brick, photo" hidden></button>
-          </div>
-        </fieldset>
+        <!-- Vorschau immer im schwarzen Holzrahmen mit Passepartout vor einer glatten dunkelgrauen Wand -->
+        <p class="opt-fixed">Shown in a black wooden frame on a dark grey wall.</p>
 
         <!-- TODO: hier den Link zu deinem Etsy-Shop eintragen -->
         <a href="https://www.etsy.com/" class="btn btn-brass btn-block" target="_blank" rel="noopener">Order on Etsy <span class="arrow">↗</span></a>
@@ -259,7 +210,7 @@
     </div>
   </section>
 
-  <!-- ================= GALLERY WALL (dunkler Putz, Bilderleuchten, Licht folgt der Maus) ================= -->
+  <!-- ================= GALLERY: vier Designs auf einer hellen Wand ================= -->
   <section class="gallery" id="gallery">
     <div class="container">
       <div class="split-head">
@@ -267,20 +218,19 @@
           <p class="eyebrow">Five designs</p>
           <h2 class="h2" data-reveal>One wall. <em>Every race.</em></h2>
         </div>
-        <p class="muted" data-reveal>Mix designs and disciplines into a gallery wall. Click a poster to try it in the wall studio.</p>
+        <p class="muted" data-reveal>Mix designs and disciplines into a gallery wall.</p>
       </div>
       <div class="gallery-wall">
-        <button type="button" class="pframe f-black tilt g1" data-sport="run" data-theme="nacht" data-reveal><span class="plight"><span></span></span><div class="pmat"><img src="img/posters/run-nacht.jpg" alt="Running poster, Night design"></div><i class="glass"></i></button>
-        <button type="button" class="pframe f-oak tilt g2" data-sport="trail" data-theme="papier" data-reveal><span class="plight"><span></span></span><div class="pmat"><img src="img/posters/trail-papier.jpg" alt="Trail poster, Paper design"></div><i class="glass"></i></button>
-        <button type="button" class="pframe f-walnut tilt g3" data-sport="bike" data-theme="marine" data-reveal><div class="pmat"><img src="img/posters/bike-marine.jpg" alt="Cycling poster, Navy design"></div><i class="glass"></i></button>
-        <button type="button" class="pframe f-black tilt g4" data-sport="tri" data-theme="salbei" data-reveal><span class="plight"><span></span></span><div class="pmat"><img src="img/posters/tri-salbei.jpg" alt="Triathlon poster, Sage design"></div><i class="glass"></i></button>
-        <button type="button" class="pframe f-white tilt g5" data-sport="hybrid" data-theme="kontrast" data-reveal><div class="pmat"><img src="img/posters/hybrid-kontrast.jpg" alt="Hybrid race poster, Contrast design"></div><i class="glass"></i></button>
+        <button type="button" class="pframe f-none g1" data-sport="run" data-theme="nacht" data-reveal><div class="pmat"><img src="img/posters/run-nacht.jpg" alt="Running poster, Night design"></div></button>
+        <button type="button" class="pframe f-white g2" data-sport="trail" data-theme="papier" data-reveal><div class="pmat"><img src="img/posters/trail-papier.jpg" alt="Trail poster, Paper design"></div></button>
+        <button type="button" class="pframe f-black g3" data-sport="tri" data-theme="salbei" data-reveal><div class="pmat"><img src="img/posters/tri-salbei.jpg" alt="Triathlon poster, Sage design"></div></button>
+        <button type="button" class="pframe f-white g4" data-sport="bike" data-theme="kontrast" data-reveal><div class="pmat"><img src="img/posters/bike-kontrast.jpg" alt="Cycling poster, Contrast design"></div></button>
       </div>
     </div>
   </section>
 
   <!-- ================= HOW IT WORKS ================= -->
-  <section class="section" id="how">
+  <section class="section how" id="how">
     <div class="container">
       <p class="eyebrow">How it works</p>
       <h2 class="h2" data-reveal>Three steps <em>to your wall.</em></h2>
@@ -291,17 +241,17 @@
       </svg>
       <div class="steps">
         <article class="card" data-reveal>
-          <span class="step-num">I</span>
+          <span class="step-num">01</span>
           <h3>Order and send your GPX</h3>
           <p>Order on Etsy, then send the GPX file from your watch or sports app via message. Add your title, name and preferred design.</p>
         </article>
         <article class="card" data-reveal>
-          <span class="step-num">II</span>
+          <span class="step-num">02</span>
           <h3>Check the preview</h3>
           <p>You get a preview within 48 hours. If something isn't right, we change it – free of charge.</p>
         </article>
         <article class="card" data-reveal>
-          <span class="step-num">III</span>
+          <span class="step-num">03</span>
           <h3>Get your file</h3>
           <p>Once you approve, you receive the print file in full resolution. Print it, frame it, hang it up.</p>
         </article>
@@ -311,7 +261,7 @@
 
   <!-- ================= GIFT ================= -->
   <section class="split">
-    <img class="split-img bw" src="https://images.unsplash.com/photo-1744868646521-2620c945a1fe?auto=format&fit=crop&w=1200&q=80" alt="Runner in motion, black and white">
+    <img class="split-img bw" src="img/finish.jpg" alt="Two athletes lying exhausted on the finish line, black and white">
     <div class="split-text">
       <p class="eyebrow">As a gift</p>
       <h2 class="h2" data-reveal>The gift <em>for finishers.</em></h2>
@@ -342,7 +292,7 @@
   <!-- ================= ABOUT ================= -->
   <section class="section section-tight">
     <div class="container about">
-      <img class="about-img bw" src="img/sprint.jpg" alt="Sprinters on a running track, black and white" data-reveal>
+      <img class="about-img bw" src="img/laeufer.jpg" alt="Runner in a white singlet in motion, black and white" data-reveal>
       <div>
         <p class="eyebrow">Behind SPURWERK</p>
         <h2 class="h2" data-reveal>Made by someone <em>who runs.</em></h2>
@@ -408,7 +358,6 @@
         <a href="impressum.html" hreflang="de">Legal notice (German)</a><a href="datenschutz.html" hreflang="de">Privacy policy (German)</a>
       </div>
     </div>
-    <p class="footer-logo" aria-hidden="true">SPURWERK</p>
     <div class="footer-bottom">
       <p class="mono">© 2026 SPURWERK · Map data © OpenStreetMap contributors</p>
       <p class="mono">Secure payment via Etsy</p>
@@ -420,7 +369,6 @@
   <script src="vendor/gsap/gsap.min.js"></script>
   <script src="vendor/gsap/ScrollTrigger.min.js"></script>
   <script src="shop.js"></script>
-  <script src="fotoraum.js"></script>
 <!-- 3D-Wand-Studio: Three.js liegt lokal in vendor/three (kein fremder Server) -->
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
 <script type="module" src="studio3d.js"></script>

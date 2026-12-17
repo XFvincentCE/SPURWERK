@@ -1,10 +1,9 @@
 // SPURWERK Wand-Studio in echtem 3D (Three.js, lokal aus vendor/three).
 // Einheiten: 1 = 1 Meter. Die Wand steht bei z = 0, der Boden bei y = 0.
-// Die Auswahl (Poster, Größe, Rahmen, Wand) kommt aus shop.js über das Ereignis „studio:change“.
+// Die Auswahl (Poster, Größe) kommt aus shop.js über das Ereignis „studio:change“.
 // Fallback: Ohne WebGL oder bei „weniger Bewegung“ bleibt die gezeichnete CSS-Ansicht stehen.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 
 const room = document.getElementById("room");
@@ -34,7 +33,7 @@ function start() {
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0d0a08);
+  scene.background = new THREE.Color(0x1c1d1f);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; // weiche Spiegelungen in Glas und Messing
   scene.environmentIntensity = 0.18;
@@ -72,51 +71,25 @@ function start() {
     return { map, normalMap };
   }
 
-  /* ---------- Raum: Boden, Putzwand, Lamellenwand ---------- */
+  /* ---------- Raum: Boden und glatte dunkelgraue Wand ---------- */
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 5),
-    new THREE.MeshStandardMaterial({ ...foto("floor", 8, 5), normalScale: new THREE.Vector2(0.6, 0.6), color: 0x9a8676, roughness: 0.55 }));
+    new THREE.MeshStandardMaterial({ ...foto("floor", 8, 5), normalScale: new THREE.Vector2(0.6, 0.6), color: 0x5e5650, roughness: 0.55 }));
   floor.rotation.x = -Math.PI / 2; floor.position.z = 2.3; floor.receiveShadow = true;
   scene.add(floor);
 
-  // Putzwand: Farbe + Relief (Bump), dazu eine Fußleiste
-  const plasterMat = new THREE.MeshStandardMaterial({ ...foto("plaster", 8, 3.2), normalScale: new THREE.Vector2(1.4, 1.4), color: 0xd9cfc0, roughness: 0.95 });
-  const plaster = new THREE.Group();
+  // Glatte Wand: dunkelgrau gestrichener Putz, nur ganz feines Relief
   {
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.2, 1, 1), plasterMat);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.2),
+      new THREE.MeshStandardMaterial({ normalMap: foto("plaster", 8, 3.2).normalMap, normalScale: new THREE.Vector2(0.25, 0.25), color: 0x3c4552, roughness: 0.85 }));
     wall.position.set(0, 1.6, 0); wall.receiveShadow = true;
-    const skirting = new THREE.Mesh(new THREE.BoxGeometry(8, 0.07, 0.014), new THREE.MeshStandardMaterial({ color: 0xe6e0d6, roughness: 0.5 }));
-    skirting.position.set(0, 0.035, 0.007); skirting.castShadow = skirting.receiveShadow = true;
-    plaster.add(wall, skirting);
+    scene.add(wall);
   }
-  scene.add(plaster);
 
-  // Lamellen: viele schmale Holzleisten, zu einem Objekt zusammengefügt (schnell)
-  const slats = new THREE.Group();
-  {
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.2), new THREE.MeshStandardMaterial({ color: 0x050403, roughness: 1 }));
-    back.position.set(0, 1.6, 0); back.receiveShadow = true;
-    slats.add(back);
-    const W = 0.042, GAP = 0.014, D = 0.022, H = 3.2, parts = [];
-    for (let x = -4; x < 4; x += W + GAP) {
-      const g = new THREE.BoxGeometry(W, H, D);
-      // Maserung längs der Leiste: Foto-Waagerechte läuft die Höhe entlang; jede Leiste ein anderes Stück Holz
-      const uv = g.attributes.uv, u0 = Math.random() * 5, v0 = Math.random();
-      for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, u0 + v * H, v0 + u * W); }
-      g.translate(x + W / 2, H / 2, D / 2);
-      parts.push(g);
-    }
-    const slatMesh = new THREE.Mesh(mergeGeometries(parts),
-      new THREE.MeshStandardMaterial({ ...foto("walnut", 1, 1), roughness: 0.6, color: 0x8f6146 }));
-    slatMesh.castShadow = slatMesh.receiveShadow = true;
-    slats.add(slatMesh);
-  }
-  scene.add(slats);
-
-  /* ---------- Kommode aus Nussbaum ---------- */
+  /* ---------- Kommode, schwarz gebeizte Eiche ---------- */
   const SB = { w: 1.4, h: 0.36, d: 0.42, legs: 0.1 };
   {
     const body = new THREE.Mesh(new THREE.BoxGeometry(SB.w, SB.h, SB.d),
-      new THREE.MeshStandardMaterial({ ...foto("walnut", 1.4, 0.36), roughness: 0.42, color: 0x9c6a4a }));
+      new THREE.MeshStandardMaterial({ ...foto("blackoak", 1.4, 0.36), roughness: 0.45, color: 0x3a3634 }));
     body.position.set(0, SB.legs + SB.h / 2, SB.d / 2 + 0.04);
     body.castShadow = body.receiveShadow = true;
     scene.add(body);
@@ -165,11 +138,9 @@ function start() {
   scene.add(frameGroup);
   const FRAME_BOTTOM = top + 0.24;
   // Rahmen aus echtem Furnier-Foto; Maserung läuft entlang jeder Leiste (UV in Metern)
+  // fester Rahmen: schlichtes schwarz gebeiztes Holz, Maserung bleibt leicht sichtbar
   const frameMats = {
-    black:  { ...foto("blackoak", 1, 1), roughness: 0.42, color: 0x403c38 },  // schwarz gebeizte Eiche, Maserung bleibt sichtbar
-    walnut: { ...foto("walnut", 1, 1), roughness: 0.38, color: 0xa36e4c },    // geöltes Nussbaum
-    oak:    { ...foto("oak", 1, 1), roughness: 0.45, color: 0xfff2e2 },       // natur Eiche
-    white:  { color: 0xebe6dd, roughness: 0.4 },
+    black:  { ...foto("blackoak", 1, 1), roughness: 0.5, color: 0x2a2826 },
   };
   const frameMat = {};
   for (const k in frameMats) frameMat[k] = new THREE.MeshPhysicalMaterial({ ...frameMats[k], clearcoat: 0.25, clearcoatRoughness: 0.35 });
@@ -248,7 +219,7 @@ function start() {
   scene.add(spot, spot.target);
 
   let built = { w: 0, frame: "", mat: null };
-  let wallZ = 0; // Vorderkante der Wand (Lamellen stehen 2,2 cm vor)
+  const wallZ = 0; // Vorderkante der Wand
   function buildFrame(widthM, frameKey, withMat) {
     frameGroup.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
     frameGroup.clear();
@@ -418,17 +389,12 @@ function start() {
         crossfade(t);
       });
     }
-    if (s.wall.startsWith("foto-")) { dirty = true; return; } // Raumfoto (fotoraum.js) zeigt sich statt 3D
-    const isSlats = s.wall === "slats";
-    slats.visible = isSlats; plaster.visible = !isSlats;
-    wallZ = isSlats ? 0.022 : 0;
-    if (!isSlats) plasterMat.color.set(s.wall);
     const goalW = s.widthCm / 100;
     if (size.w === null) size.w = goalW;
     if (prev && Math.abs(goalW - size.w) > 1e-4) { // Größe A4/A3/A2: Rahmen wächst weich
       sizeTween?.kill();
-      sizeTween = gsap.to(size, { w: goalW, duration: 0.9, ease: "power2.inOut", onUpdate: () => { buildFrame(size.w, state.frame, state.mat); dirty = true; } });
-    } else buildFrame(size.w, s.frame, s.mat);
+      sizeTween = gsap.to(size, { w: goalW, duration: 0.9, ease: "power2.inOut", onUpdate: () => { buildFrame(size.w, "black", true); dirty = true; } });
+    } else buildFrame(size.w, "black", true);
     dirty = true;
   }
   addEventListener("studio:change", (e) => apply(e.detail));
@@ -491,8 +457,9 @@ function start() {
     glassMat.envMapRotation.y = fx.glint + fx.sweep + yaw * 0.4;     // Lichtreflex wandert übers Glas
     // Kamera schaut auf das Bild; Abstand passt sich der Größe an
     const H = built.H || 0.5;
-    target.set(0, FRAME_BOTTOM + H * 0.32, 0);
-    const dist = DIST + H * 0.9;
+    target.set(0, FRAME_BOTTOM + H * 0.5, 0);
+    // nah heran: Rahmen füllt gut die Hälfte der Bildhöhe (mindestens 1,6 m Abstand, sonst schneidet die Kamera Möbel ab)
+    const dist = Math.max(1.6, H * 3.3);
     camera.position.set(Math.sin(yaw) * dist, target.y + 0.12 + Math.sin(pitch) * dist, Math.cos(yaw) * dist);
     camera.lookAt(target);
     renderer.render(scene, camera);
