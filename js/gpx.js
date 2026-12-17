@@ -9,9 +9,15 @@ const hav = (a, b) => {
 export function parseGPX(text) {
   const doc = new DOMParser().parseFromString(text, "application/xml");
   if (doc.getElementsByTagName("parsererror").length) throw new Error("Das ist keine gültige GPX-Datei.");
+  const { pts, name } = pointsFromGPX(doc);
+  if (pts.length < 2) throw new Error("In der Datei wurden keine Streckenpunkte gefunden.");
+  return analyze(pts, name);
+}
+
+/** Streckenpunkte und Name aus einem GPX-Dokument (auch für js/activity.js) */
+export function pointsFromGPX(doc) {
   let nodes = [...doc.getElementsByTagNameNS("*", "trkpt")];
   if (!nodes.length) nodes = [...doc.getElementsByTagNameNS("*", "rtept")];
-  if (nodes.length < 2) throw new Error("In der Datei wurden keine Streckenpunkte gefunden.");
   const val = (p, n) => p.getElementsByTagNameNS("*", n)[0]?.textContent;
   const pts = nodes.map((p) => {
     const ele = val(p, "ele"), time = val(p, "time"), hr = val(p, "hr"), cad = val(p, "cad");
@@ -21,7 +27,7 @@ export function parseGPX(text) {
   }).filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
   const trk = doc.getElementsByTagNameNS("*", "trk")[0];
   const name = trk ? [...trk.children].find((c) => c.localName === "name")?.textContent : null;
-  return analyze(pts, name);
+  return { pts, name };
 }
 
 /** Kennzahlen: Distanz, Zeit, Höhenmeter, Tempo pro Punkt, Splits */
