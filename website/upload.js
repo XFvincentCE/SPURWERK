@@ -7,6 +7,9 @@ import { loadMap } from "../js/map.js";
 
 const $ = (id) => document.getElementById(id);
 const box = $("upload");
+let useImpl = null;
+/** Fertig gelesene Aktivität ins Studio geben (auch von strava.js). info = { label, sport?, source: [Name, Wert] } */
+export const useActivity = (a, info) => useImpl?.(a, info);
 if (box) init();
 
 function init() {
@@ -14,7 +17,7 @@ function init() {
   const asset = (n) => (window.SPUR_MAP && window.SPUR_MAP[n]) || n; // Shopify: echte Adresse der Datei
   const st = { sport: "run", theme: "papier", opts: { colorBy: "solid", elevation: true, stats: true }, text: {}, maps: {}, data: { main: null } };
   const cache = new Map(); // "sport|thema" → Bild
-  let last = null, fileName = "", busy = 0;
+  let last = null, fileName = "", source = null, busy = 0;
 
   // shop.js fragt hier nach dem Bild für die aktuelle Auswahl
   window.spurCustom = {
@@ -90,13 +93,18 @@ function init() {
     let a;
     try { a = await parseActivity(file.name, await file.arrayBuffer()); }
     catch (e) { status(e.message || "This file could not be read.", true); return; }
-    st.data.main = a; st.maps = {}; fileName = file.name; cache.clear(); last = null;
+    use(a, { label: file.name, source: ["Activity file", file.name] });
+  }
+
+  function use(a, info) {
+    st.data.main = a; st.maps = {}; fileName = info.label; source = info.source; cache.clear(); last = null;
     const set = (k, v) => { const el = box.querySelector(`[data-up="${k}"]`); el.value = v; st.text[k] = v; };
     set("title", a.name && a.name.length <= 40 ? a.name : "");
     set("date", a.start ? a.start.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) : "");
     set("location", ""); set("athlete", "");
     const s = window.studioState || {};
-    if (!SINGLE.has(s.sport)) document.querySelector('[data-group="sport"] [data-key="run"]')?.click();
+    const want = info.sport || (SINGLE.has(s.sport) ? null : "run");
+    if (want && want !== s.sport) document.querySelector(`[data-group="sport"] [data-key="${want}"]`)?.click();
     update();
     redraw();
     loadMapNow();
@@ -160,7 +168,7 @@ function init() {
       if (!variant) { note(`${s.size} is not available in the shop yet. Please choose another size.`); return; }
       const t = st.text;
       const properties = { Title: t.title || "", Place: t.location || "", Date: t.date || "", Name: t.athlete || "",
-        "Activity file": fileName, Distance: (st.data.main.total / 1000).toFixed(2) + " km" };
+        [source[0]]: source[1], Distance: (st.data.main.total / 1000).toFixed(2) + " km" };
       for (const k of Object.keys(properties)) if (!properties[k]) delete properties[k];
       const r = await fetch("/cart/add.js", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items: [{ id: variant.id, quantity: 1, properties }] }) });
@@ -169,5 +177,6 @@ function init() {
     } catch { note("Adding to the cart did not work. Please try again."); }
   });
 
+  useImpl = use;
   update();
 }

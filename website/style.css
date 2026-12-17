@@ -883,3 +883,24 @@ details.howto ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px
 details.howto b { color: var(--ink); font-weight: 600; }
 @media (max-width: 520px) { .up-fields { grid-template-columns: 1fr; } }
 .up-retry { margin-left: 4px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline; cursor: pointer; }
+
+/* ---------- Strava (strava.js) – offizieller Button, nicht verändern ---------- */
+.strava-connect { display: inline-block; line-height: 0; border-radius: 6px; }
+.strava-connect img { height: 44px; width: auto; }
+.strava-connect:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.strava-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 8px; font-size: 14px; font-weight: 600; }
+.strava-head .up-remove { grid-column: auto; }
+#strava-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 264px; overflow-y: auto; }
+#strava-items button { display: grid; gap: 2px; width: 100%; padding: 10px 14px; text-align: left; border: 1px solid rgba(15,20,30,.1); border-radius: 12px; background: #fff; cursor: pointer; font: inherit; color: var(--ink); }
+#strava-items button:hover { border-color: rgba(15,20,30,.3); }
+#strava-items button.is-active { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+#strava-items strong { font-size: 15px; letter-spacing: -.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#strava-items small { font-size: 13px; color: var(--muted); }
+.strava-more { margin-top: 8px; padding: 6px 0; border: 0; background: none; font: inherit; font-size: 14px; text-decoration: underline; color: var(--muted); cursor: pointer; }
+.strava-powered { display: block; height: 12px; width: auto; margin-top: 10px; opacity: .8; }
+.or { display: flex; align-items: center; gap: 12px; margin: 14px 0 12px; font-size: 13px; color: var(--muted); }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+#strava-msg { margin: 0 2px 10px; }
+/* Ausgeblendetes bleibt ausgeblendet, auch wenn oben display gesetzt ist */
+.upload [hidden], .up-note[hidden], #strava-msg[hidden] { display: none !important; }
+.upload > * { clear: both; } /* neben der schwebenden Überschrift nicht zusammenquetschen */

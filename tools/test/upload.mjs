@@ -9,6 +9,8 @@ export default async function run(page) {
   const src = () => page.$eval("#cfg-img", (i) => i.dataset.want || i.src);
   const waitSrc = (pred) => page.waitForFunction(pred, null, { timeout: 30000 });
 
+  ok(await page.$eval("#up-fields", (e) => getComputedStyle(e).display === "none"), "Textfelder sichtbar ohne Strecke");
+
   // 1) Kartendienst blockiert → Poster trotzdem da, Hinweis sichtbar
   await page.route("**/overpass-api.de/**", (r) => r.abort());
   await page.setInputFiles("#up-file", path.join(FIX, "lauf.gpx"));

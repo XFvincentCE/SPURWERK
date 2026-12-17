@@ -20,6 +20,7 @@ Slogan: „Deine Strecke als Kunstwerk.“ Betreiber: Vincent, Elektriker-Azubi 
 | `js/gpx.js` | GPX einlesen, Kennzahlen, Splits, Demo-Strecken |
 | `js/activity.js`, `js/fit.js` | Aktivitätsdatei lesen: GPX, TCX, FIT (auch .gz) – für den Upload auf der Website |
 | `website/upload.js` | Website: Kunde lädt seine Aktivität hoch → Poster mit Wasserzeichen im Wand-Studio; im Shopify-Shop landen die Angaben im Warenkorb. Test: `tools/test/upload.mjs`, `tools/test/activity.test.mjs` |
+| `website/strava.js`, `netlify/functions/` | „Connect with Strava“: Login über eine kleine Netlify-Funktion, Aktivitäten direkt von Strava in den Browser. Einrichtung: `docs/STRAVA.md`. Test: `tools/test/strava.mjs`, `node --test tools/test/strava-callback.test.mjs` |
 | `tools/serve.js` | lokaler Server (`npm run dev` → http://localhost:8000) |
 | `tools/render.js` | Bestellung rendern: `npm run render -- orders/<nr>/auftrag.json` |
 | `tools/neue-bestellung.js` | Bestellordner anlegen: `npm run neue-bestellung -- "Name" run` |
@@ -38,7 +39,7 @@ Poster-Koordinaten: 2100 × 2970 (DIN-A-Verhältnis). Sportarten: `run`, `trail`
 
 ## Feste Regeln (nicht brechen)
 1. **Kundendaten bleiben privat.** Alles in `orders/` (GPX-Dateien, Namen, Poster) wird nie committet, nie hochgeladen und nicht an fremde Dienste geschickt. `orders/` steht in `.gitignore`. GPX-Dateien können die Wohnadresse verraten.
-2. **Keine fremden Marken.** Nie „HYROX“, „IRONMAN“, „Strava“, „Garmin“ oder Veranstalter-Logos ins Design, in Produktnamen, Etsy-Titel oder Tags. Erlaubt sind neutrale Begriffe (Halbmarathon, Triathlon, Hybrid Race) und „funktioniert mit GPX-Dateien von Garmin, Strava …“ nur in der Beschreibung. Den Rennnamen trägt der Kunde selbst als Titel ein.
+2. **Keine fremden Marken.** Nie „HYROX“, „IRONMAN“, „Strava“, „Garmin“ oder Veranstalter-Logos ins Design, in Produktnamen, Etsy-Titel oder Tags. Erlaubt sind neutrale Begriffe (Halbmarathon, Triathlon, Hybrid Race) und „funktioniert mit GPX-Dateien von Garmin, Strava …“ nur in der Beschreibung. Den Rennnamen trägt der Kunde selbst als Titel ein. **Ausnahme (von Vincent erlaubt, 17.12.2026):** der offizielle „Connect with Strava“-Button und „Powered by Strava“ im Wand-Studio der Website, genau nach den Strava Brand Guidelines (`website/img/strava/`). Sonst bleibt Strava aus Design, Namen und Tags draußen.
 3. **OpenStreetMap-Hinweis** („Kartendaten © OpenStreetMap-Mitwirkende“) muss auf jedem Poster mit Karte stehen. Er darf nicht entfernt werden, das verlangt die ODbL-Lizenz.
 4. **Vorschau vor Lieferung:** Der Kunde bekommt zuerst `vorschau.jpg` mit Wasserzeichen. Die Druckdateien gibt es erst nach seiner Freigabe.
 5. Keine Rechts- oder Steuerberatung als Tatsache ausgeben. Hinweise immer mit „bitte prüfen lassen“.
