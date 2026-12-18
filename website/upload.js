@@ -88,12 +88,12 @@ function init() {
   }
 
   /* ---------- Datei laden ---------- */
-  async function load(file) {
+  async function load(file, from = "Activity file") {
     status("Reading " + file.name + " …");
     let a;
     try { a = await parseActivity(file.name, await file.arrayBuffer()); }
     catch (e) { status(e.message || "This file could not be read.", true); return; }
-    use(a, { label: file.name, source: ["Activity file", file.name] });
+    use(a, { label: file.name, source: [from, file.name] });
   }
 
   function use(a, info) {
@@ -131,11 +131,14 @@ function init() {
     }
   }
 
-  const input = $("up-file"), drop = $("up-drop");
-  input.addEventListener("change", () => { if (input.files[0]) load(input.files[0]); input.value = ""; });
-  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("is-over"); });
-  drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
-  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("is-over"); const f = e.dataTransfer.files[0]; if (f) load(f); });
+  // Jeder Upload-Button (adidas Running, andere Apps) liest die Datei gleich ein; data-source merkt sich die Herkunft
+  box.querySelectorAll(".drop").forEach((drop) => {
+    const input = drop.querySelector("input[type=file]"), from = drop.dataset.source;
+    input.addEventListener("change", () => { if (input.files[0]) load(input.files[0], from); input.value = ""; });
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("is-over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
+    drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("is-over"); const f = e.dataTransfer.files[0]; if (f) load(f, from); });
+  });
 
   box.addEventListener("input", (e) => {
     const k = e.target.dataset.up;

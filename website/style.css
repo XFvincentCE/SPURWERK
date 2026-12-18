@@ -867,6 +867,25 @@ details p { font-size: 16px; }
 .drop-text small { font-size: 13px; color: var(--muted); }
 .upload.has-route .drop { padding: 10px 14px; }
 .upload.has-route .drop-text strong::after { content: " (replace)"; font-weight: 400; color: var(--muted); }
+/* Eine Reihe: Strava-Logo, adidas-Running-Logo, daneben der Datei-Button */
+.drops { display: flex; gap: 10px; align-items: stretch; }
+.drops .strava { flex: none; display: flex; }
+.drops .strava:not(:has(#strava-connect:not([hidden]))) { display: none; } /* verbunden: Platz frei für die Liste */
+.drops .drop-file { flex: 1 1 auto; min-width: 0; }
+.upload .drop.logo-btn, a.logo-btn { flex: none; position: relative; display: block; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 18px; overflow: hidden; line-height: 0; cursor: pointer; box-shadow: 0 1px 3px rgba(15,20,30,.18); transition: transform .15s, box-shadow .15s; }
+.logo-btn img { width: 100%; height: 100%; object-fit: cover; }
+.logo-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15,20,30,.22); }
+.logo-btn:focus-visible, .upload .drop.logo-btn:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.upload .drop.logo-btn.is-over { outline: 2px dashed var(--ink); outline-offset: 2px; }
+.upload.has-route .drop.logo-btn { padding: 0; }
+.upload.has-route .drop.drop-file { padding: 10px 14px; }
+@media (max-width: 420px) {
+  .drops .drop-file .drop-icon, .drops .drop-file small { display: none; }
+  .upload .drops .drop.drop-file { padding: 10px 12px; justify-content: center; }
+  .drops .drop-file strong { font-size: 14px; white-space: nowrap; }
+}
+.strava-list { margin-top: 12px; }
+.up-works { margin: 8px 2px 0; font-size: 13px; color: var(--muted); }
 .up-status { margin: 10px 2px 0; font-size: 14px; color: var(--muted); }
 .up-status.is-error, .up-note { color: #b3261e; }
 .up-note { margin: 10px 2px 0; font-size: 14px; }
@@ -900,7 +919,7 @@ details.howto b { color: var(--ink); font-weight: 600; }
 .strava-powered { display: block; height: 12px; width: auto; margin-top: 10px; opacity: .8; }
 .or { display: flex; align-items: center; gap: 12px; margin: 14px 0 12px; font-size: 13px; color: var(--muted); }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-#strava-msg { margin: 0 2px 10px; }
+#strava-msg { margin: 8px 2px 10px; }
 /* Ausgeblendetes bleibt ausgeblendet, auch wenn oben display gesetzt ist */
 .upload [hidden], .up-note[hidden], #strava-msg[hidden] { display: none !important; }
 .upload > * { clear: both; } /* neben der schwebenden Überschrift nicht zusammenquetschen */

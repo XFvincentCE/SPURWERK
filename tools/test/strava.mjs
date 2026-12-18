@@ -17,8 +17,11 @@ const ACTS = [
 export default async function run(page) {
   const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
 
-  // 1) Ohne eingerichtete Strava-App: kein Button
-  ok(await page.$eval("#strava", (e) => e.hidden), "Button sichtbar ohne Strava-App");
+  // 1) Ohne eingerichtete Strava-App: Logo sichtbar, Klick zeigt Weg über GPX-Export (kein Login)
+  await page.waitForFunction(() => document.getElementById("strava-connect").getAttribute("href") === "#");
+  ok(!(await page.$eval("#strava", (e) => e.hidden)), "Strava-Logo fehlt ohne Strava-App");
+  await page.click("#strava-connect");
+  ok(/Export GPX/.test(await page.textContent("#strava-msg")), "Hinweis zum GPX-Export fehlt");
 
   // 2) Mit Strava-App: Button führt zu strava.com mit richtigen Angaben
   await page.route("**/api/strava-config", (r) => r.fulfill({ contentType: "application/json", body: '{"clientId":"123"}' }));

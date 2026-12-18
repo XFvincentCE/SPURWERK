@@ -27,11 +27,18 @@ async function init() {
     else if (h.has("strava-error")) msg("Strava connection did not work. Please try again or upload a file.", true);
   }
 
-  // 2) Button nur zeigen, wenn eine Strava-App eingerichtet ist
+  // 2) Logo immer zeigen. Ohne eingerichtete Strava-App erklärt ein Klick den Weg über die GPX-Datei.
+  box.hidden = false;
   let clientId = null;
   try { clientId = (await (await fetch(api + "/api/strava-config")).json()).clientId; } catch {}
-  if (!clientId) return;
-  box.hidden = false;
+  if (!clientId) {
+    $("strava-connect").href = "#";
+    $("strava-connect").onclick = (e) => {
+      e.preventDefault();
+      msg("Strava: open your activity on strava.com, click “…” and choose “Export GPX”. Then upload the file with the GPX button.");
+    };
+    return;
+  }
   const state = btoa(location.origin + location.pathname + location.search).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   $("strava-connect").href = "https://www.strava.com/oauth/authorize?" + new URLSearchParams({
     client_id: clientId, response_type: "code", approval_prompt: "auto", scope: "activity:read",

@@ -167,23 +167,31 @@
         <!-- Eigene Aktivität: Datei wird nur im Browser gelesen (upload.js), nie hochgeladen -->
         <fieldset class="option upload" id="upload">
           <legend>Your route <span id="up-name">Example</span></legend>
-          <!-- Strava: erscheint nur, wenn die Strava-App eingerichtet ist (strava.js). data-api = Adresse der Login-Funktion, leer = dieser Server -->
-          <div class="strava" id="strava" data-api="" hidden>
-            <a id="strava-connect" class="strava-connect"><img src="img/strava/connect.svg" alt="Connect with Strava" width="237" height="48"></a>
-            <div class="strava-list" id="strava-list" hidden>
-              <p class="strava-head">Pick an activity <button type="button" id="strava-off" class="up-remove">Disconnect</button></p>
-              <ul id="strava-items"></ul>
-              <button type="button" id="strava-more" class="strava-more">Show more</button>
-              <img class="strava-powered" src="img/strava/powered-by.svg" alt="Powered by Strava" width="146" height="15">
+          <!-- Einzelne Buttons: Strava-Logo (Verbinden), adidas-Running-Logo (Datei wählen), Datei (GPX/TCX/FIT).
+               Logos von Vincent in img/marken/. Alle .drop lesen die Datei gleich ein (upload.js). Datei bleibt im Browser. -->
+          <div class="drops">
+            <!-- Strava: immer sichtbar (strava.js). Mit Strava-App = Login, ohne = Hinweis zum GPX-Export. data-api = Adresse der Login-Funktion, leer = dieser Server -->
+            <div class="strava" id="strava" data-api="" hidden>
+              <a id="strava-connect" class="logo-btn" title="Connect with Strava"><img src="img/marken/strava.png" alt="Connect with Strava" width="64" height="64"></a>
             </div>
-            <p class="or"><span>or upload a file</span></p>
+            <label class="drop logo-btn" id="up-drop-adidas" data-source="adidas Running file" title="adidas Running: upload GPX, TCX or FIT">
+              <input type="file" id="up-file-adidas" accept=".gpx,.tcx,.fit,.gz" aria-label="adidas Running: upload GPX, TCX or FIT">
+              <img src="img/marken/adidas-running.png" alt="" width="64" height="64">
+            </label>
+            <label class="drop drop-file" id="up-drop">
+              <input type="file" id="up-file" accept=".gpx,.tcx,.fit,.gz">
+              <span class="drop-icon" aria-hidden="true">↑</span>
+              <span class="drop-text"><strong>GPX, TCX or FIT</strong><small>From any watch or app</small></span>
+            </label>
           </div>
+          <p class="up-works">The file stays on your device.</p>
           <p class="up-status" id="strava-msg" role="status" hidden></p>
-          <label class="drop" id="up-drop">
-            <input type="file" id="up-file" accept=".gpx,.tcx,.fit,.gz">
-            <span class="drop-icon" aria-hidden="true">↑</span>
-            <span class="drop-text"><strong>Upload your activity</strong><small>GPX, TCX or FIT. The file stays on your device.</small></span>
-          </label>
+          <div class="strava-list" id="strava-list" hidden>
+            <p class="strava-head">Pick an activity <button type="button" id="strava-off" class="up-remove">Disconnect</button></p>
+            <ul id="strava-items"></ul>
+            <button type="button" id="strava-more" class="strava-more">Show more</button>
+            <img class="strava-powered" src="img/strava/powered-by.svg" alt="Powered by Strava" width="146" height="15">
+          </div>
           <p class="up-status" id="up-status" role="status" hidden></p>
           <div class="up-fields" id="up-fields" hidden>
             <label>Title<input type="text" data-up="title" maxlength="40" placeholder="City Half Marathon"></label>
@@ -196,6 +204,7 @@
             <summary>How do I get my file?</summary>
             <ol>
               <li><b>Strava:</b> use “Connect with Strava” above, or open the activity in a web browser (the app has no export), click “…” and choose “Export GPX”.</li>
+              <li><b>adidas Running:</b> the app cannot export single runs. Request your data export in your adidas Running account settings. You get a download with your runs as GPX files.</li>
               <li><b>Watch or bike computer apps:</b> open the activity, choose Export or Share and pick GPX or FIT.</li>
               <li>Then drop the file here. You can change title, place and date afterwards.</li>
             </ol>
