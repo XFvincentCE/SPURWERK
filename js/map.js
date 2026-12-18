@@ -1,7 +1,8 @@
 // Kartendaten von OpenStreetMap (Overpass API) laden und als SVG zeichnen.
 // Kartendaten: © OpenStreetMap-Mitwirkende, Lizenz ODbL – Hinweis steht klein auf jedem Poster.
 
-const ENDPOINT = "https://overpass-api.de/api/interpreter";
+// Hauptserver und Ersatz-Server (gleiche OpenStreetMap-Daten), falls einer überlastet ist
+const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const cache = new Map();
 
 /** Welche Objekte geladen werden, hängt von der Kartengröße ab (große Gebiete = nur Hauptstraßen). */
@@ -20,9 +21,17 @@ function query([s, w, n, e], spanKm) {
 export async function loadMap(bbox, spanKm) {
   const key = bbox.map((v) => v.toFixed(4)).join(",");
   if (cache.has(key)) return cache.get(key);
-  const p = fetch(ENDPOINT, { method: "POST", body: new URLSearchParams({ data: query(bbox, spanKm) }) })
-    .then((r) => { if (!r.ok) throw new Error("Kartendienst antwortet nicht (" + r.status + ")"); return r.json(); })
-    .then((j) => classify(j.elements || []));
+  const p = (async () => {
+    let err;
+    for (const url of ENDPOINTS) {
+      try {
+        const r = await fetch(url, { method: "POST", body: new URLSearchParams({ data: query(bbox, spanKm) }) });
+        if (!r.ok) throw new Error("Kartendienst antwortet nicht (" + r.status + ")");
+        return classify((await r.json()).elements || []);
+      } catch (e) { err = e; }
+    }
+    throw err;
+  })();
   cache.set(key, p);
   p.catch(() => cache.delete(key));
   return p;

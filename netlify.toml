@@ -1,0 +1,5 @@
+# Netlify hostet nur die kleine Strava-Login-Funktion (netlify/functions/), nicht die Website.
+# Die Website selbst läuft auf Shopify.
+[build]
+  publish = "netlify/public"
+  command = ""
