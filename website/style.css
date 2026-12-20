@@ -923,3 +923,26 @@ details.howto b { color: var(--ink); font-weight: 600; }
 /* Ausgeblendetes bleibt ausgeblendet, auch wenn oben display gesetzt ist */
 .upload [hidden], .up-note[hidden], #strava-msg[hidden] { display: none !important; }
 .upload > * { clear: both; } /* neben der schwebenden Überschrift nicht zusammenquetschen */
+
+/* ---------- Grün-Akzent: dunkles Waldgrün (#182E26) als zweite Farbe neben Schwarz-Weiß ---------- */
+:root { --olive: #182E26; --olive-dk: #0E1C17; --olive-hi: #8DB5A3; --olive-grey: #7F978D; }
+.eyebrow { color: var(--olive); }                                   /* kleine Überschriften-Labels */
+.how .eyebrow, .cta .eyebrow, .product-more .mono { color: var(--olive-hi); } /* auf dunklen Flächen heller */
+.h2 em, .display em { color: var(--olive-grey); }                   /* zweiter Teil der Überschrift */
+/* Haupt-Buttons (Design yours, Order on Etsy): dunkles Oliv statt Schwarz */
+.btn-brass { background: linear-gradient(180deg, #2A4A3D 0%, var(--olive) 55%, var(--olive-dk) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 12px 26px -12px rgba(14,28,23,.8); }
+.btn-brass:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 18px 30px -12px rgba(14,28,23,.8); }
+.cta .btn-brass { color: var(--olive-dk); }                         /* heller Button im Abschluss bleibt hell */
+.badge, .chip.is-active, .drop-icon { background: linear-gradient(180deg, #2A4A3D, var(--olive-dk)); border-color: var(--olive-dk); }
+.toggle input:checked + span { background: var(--olive); }
+.swatch.is-active, :focus-visible { outline-color: var(--olive); }
+.config-notes li::before, summary::after { color: var(--olive); }
+/* Dunkle Flächen: schwarz mit Oliv-Schimmer */
+.how { background: radial-gradient(ellipse 55% 60% at 18% 0%, rgba(52,110,88,.32), transparent 70%), linear-gradient(165deg, #14201b 0%, #08100d 55%, #000 100%); }
+.cta { background: radial-gradient(ellipse 50% 70% at 50% 0%, rgba(52,110,88,.38), transparent 70%), linear-gradient(180deg, #13201b, #000) !important; }
+.product.product-more { background: radial-gradient(ellipse 80% 60% at 20% 0%, rgba(60,120,96,.3), transparent 60%), linear-gradient(160deg, #1a2621 0%, #050807 60%, #000 100%); }
+.how .h2 em, .cta-title em, .product-more em { color: var(--olive-grey); }
+.elev-line { stroke: var(--olive-hi); }                             /* Höhenprofil bei „So geht's“ */
+.ticker i { background: var(--olive-hi); }
+.footer-cols a:hover { color: var(--olive); }
