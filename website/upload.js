@@ -84,7 +84,7 @@ function init() {
     $("up-name").textContent = mine ? fileName : "Example";
     $("up-fields").hidden = !mine;
     box.classList.toggle("has-route", mine);
-    note(mine && !SINGLE.has(s.sport) ? "Triathlon and Hybrid Race posters need several files or split times. Order, then send them to us by email." : "");
+    note(mine && !SINGLE.has(s.sport) ? "Triathlon and hybrid race posters need several files or split times. Order, then send them to me by email." : "");
   }
 
   /* ---------- Datei laden ---------- */
