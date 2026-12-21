@@ -1,0 +1,95 @@
+// SPURWERK: Website (website/) in Shopify-Theme-Dateien umwandeln → shopify/theme/
+// Aufruf: npm run shopify-theme
+// Danach liegen die fertigen Dateien in shopify/theme/ und können ins Theme
+// „SPURWERK Website 1:1“ übernommen werden (Section spurwerk-website + Assets spw-*).
+// Bilder, Schriften, GSAP und Three.js liegen in Shopify unter Inhalte → Dateien
+// mit dem Namen spw-<pfad mit -- statt />, z. B. img/fotoserie/trail.jpg → spw-img--fotoserie--trail.jpg.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const WEB = path.join(ROOT, "website");
+const OUT = path.join(ROOT, "shopify", "theme");
+const FILES = "https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-";
+const file = (p) => FILES + p.replace(/\//g, "--"); // Adresse in Shopify-Dateien
+const read = (n) => fs.readFileSync(path.join(WEB, n), "utf8");
+const write = (n, s) => { const f = path.join(OUT, n); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
+const DEMOS = ["run", "trail", "bike"];
+
+fs.rmSync(OUT, { recursive: true, force: true });
+
+/* ---------- CSS: Bild- und Schrift-Adressen auf Shopify-Dateien ---------- */
+write("assets/spw-style.css", read("style.css").replace(/url\((?!["']?(data:|https?:))["']?((img|vendor)\/[^"')]+)["']?\)/g, (_, _d, p) => `url("${file(p)}")`));
+
+/* ---------- Skripte ---------- */
+// Bildpfade in Anführungszeichen ("img/…", `img/${x}.jpg`) über window.spw() auflösen
+const imgs = (s) => s
+  .replace(/`(img\/[^`]*)`/g, (_, p) => `window.spw(\`${p}\`)`)
+  .replace(/(["'])(img\/[^"']*)\1/g, (_, q, p) => `window.spw(${q}${p}${q})`);
+// Importe auf die versionierten Theme-Adressen (sonst lädt der Browser evtl. eine alte Fassung)
+const imports = (s, map) => s.replace(/from "([^"]+)"/g, (m, p) => (map[p] ? `from "{{ '${map[p]}' | asset_url }}"` : m));
+const MAP = { "../js/activity.js": "spw-activity.js", "../js/gpx.js": "spw-gpx.js", "./film-poster.js": "spw-film-poster.js", "./upload.js": "spw-upload.js" };
+
+write("assets/spw-shop.js", imgs(read("shop.js")));
+write("assets/spw-motion.js", imgs(read("motion.js")));
+write("assets/spw-studio3d.js", imgs(read("studio3d.js")));
+write("assets/spw-film-poster.js", imgs(read("film-poster.js")));
+write("assets/spw-upload.js.liquid", imports(imgs(read("upload.js")), MAP));
+write("assets/spw-strava.js.liquid", imports(imgs(read("strava.js")), MAP));
+for (const d of DEMOS) write(`assets/spw-demo-${d}.json`, read(`demo/${d}.json`));
+for (const s of ["spw-upload.js.liquid", "spw-strava.js.liquid"]) {
+  if (/\{\{(?! '[^']+' \| asset_url \}\})|\{%/.test(fs.readFileSync(path.join(OUT, "assets", s), "utf8"))) throw new Error(`${s}: enthält {{ oder {% – Liquid würde stören`);
+}
+
+/* ---------- Seite: Inhalt von <body> als Section ---------- */
+const html = read("index.html");
+let body = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
+body = body.slice(0, body.indexOf("<!-- GSAP")); // Skripte kommen unten neu dazu
+body = body
+  .replace("<main>", '<div class="spw-main">').replace("</main>", "</div>")
+  .replace('<a href="#" class="logo">', '<a href="/" class="logo">')
+  .replace(/href="impressum\.html"/g, 'href="/pages/impressum"')
+  .replace(/href="datenschutz\.html"/g, 'href="/policies/privacy-policy"')
+  .replace(/(src|href)="((img|vendor)\/[^"]+)"/g, (_, a, p) => `${a}="${file(p)}"`);
+if (/(src|href)="(?!https?:|\/|#|mailto:|data:)[^"]+"/.test(body)) throw new Error("Noch relative Adresse in index.html: " + body.match(/(src|href)="(?!https?:|\/|#|mailto:|data:)[^"]+"/)[0]);
+
+const section = `{%- comment -%} SPURWERK-Website 1:1 – erzeugt mit „npm run shopify-theme“ aus website/index.html. Nicht hier ändern, sondern in website/ und neu erzeugen. {%- endcomment -%}
+{{ 'spw-style.css' | asset_url | stylesheet_tag }}
+<link rel="preload" href="${file("vendor/fonts/Inter.woff2")}" as="font" type="font/woff2" crossorigin>
+<style>
+  #header-group, .shopify-section-group-header-group, .shopify-section-group-footer-group, footer.footer:not(.spw-site footer), body > footer { display: none !important; }
+  #MainContent { padding: 0 !important; margin: 0 !important; }
+</style>
+<script>
+  window.spw = function (p) { return ${JSON.stringify(FILES)} + p.replace(/\\//g, "--"); };
+  window.SPUR_MAP = {};
+  ["Inter","Archivo","Fraunces","GeistMono"].forEach(function (f) { window.SPUR_MAP["vendor/fonts/" + f + ".woff2"] = window.spw("vendor/fonts/" + f + ".woff2"); });
+${DEMOS.map((d) => `  window.SPUR_MAP["demo/${d}.json"] = "{{ 'spw-demo-${d}.json' | asset_url }}";`).join("\n")}
+</script>
+<div class="spw-site">
+${body}
+</div>
+<script src="${file("vendor/gsap/gsap.min.js")}"></script>
+<script src="${file("vendor/gsap/ScrollTrigger.min.js")}"></script>
+<script src="{{ 'spw-shop.js' | asset_url }}"></script>
+<script src="{{ 'spw-motion.js' | asset_url }}"></script>
+<script type="module" src="{{ 'spw-studio3d.js' | asset_url }}"></script>
+<script type="module" src="{{ 'spw-upload.js' | asset_url }}"></script>
+<script type="module" src="{{ 'spw-strava.js' | asset_url }}"></script>
+{% schema %}
+{ "name": "SPURWERK Website", "settings": [], "presets": [{ "name": "SPURWERK Website" }] }
+{% endschema %}
+`;
+write("sections/spurwerk-website.liquid", section);
+
+// Bilder, die in Shopify-Dateien liegen müssen (zum Abgleich beim Hochladen)
+const needed = new Set();
+for (const f of fs.readdirSync(OUT, { recursive: true })) {
+  const p = path.join(OUT, f);
+  if (fs.statSync(p).isFile()) for (const m of fs.readFileSync(p, "utf8").matchAll(/files\/spw-([\w.-]+)/g)) needed.add(m[1]);
+}
+// Foto-Serie lädt shop.js je Disziplin (Adresse wird erst im Browser zusammengesetzt)
+for (const n of ["marathon", "halbmarathon", "trail", "triathlon", "hybrid"]) needed.add(`img--fotoserie--${n}.jpg`);
+write("dateien.txt", [...needed].sort().join("\n") + "\n");
+console.log(`Fertig: ${OUT}\nShopify-Dateien nötig: ${needed.size} (Liste in shopify/theme/dateien.txt)`);
