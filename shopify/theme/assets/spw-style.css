@@ -983,7 +983,7 @@ details.howto b { color: var(--ink); font-weight: 600; }
 @media (max-width: 520px) { .text-fields { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- Wand-Studio: Natursteinwand, keine Leuchte über dem Bild ---------- */
-.room .room-wall { background: url("https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--textures--beton_diff.jpg") 0 0 / 700px, #7d8084; background-blend-mode: multiply; }
+.room .room-wall { background: url("https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--textures--beton_diff.jpg") 0 0 / 700px, #b4b8bc; background-blend-mode: multiply; }
 .room-frame .plight { display: none; }
 
 /* Shop-Kacheln: Versand-Hinweis unter dem Preis */
