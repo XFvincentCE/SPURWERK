@@ -15,7 +15,7 @@ img--tex--nussbaum-quer.jpg
 img--tex--nussbaum.jpg
 img--tex--putz.jpg
 img--tex--schwarz.jpg
-img--textures--putzgrau_diff.jpg
+img--textures--beton_diff.jpg
 vendor--fonts--GeistMono.woff2
 vendor--fonts--Inter.woff2
 vendor--gsap--ScrollTrigger.min.js

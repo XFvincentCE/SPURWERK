@@ -71,9 +71,10 @@ function start() {
     plaster: { size: 2.0, rot: 0 },
     plasterGrey: { size: 2.0, rot: 0, nor: "putz" }, // gleiches Putz-Foto, grau eingefärbt; Relief vom normalen Putz
     stone:  { size: 2.5, rot: 0 },   // Natursteinwand: Foto zeigt 2,5 × 2,5 m
+    concrete: { size: 2.71, rot: 0 }, // Sichtbeton: Foto zeigt 2,71 × 2,71 m
     floor:  { size: 1.7, rot: 0 },
   };
-  const FILE = { walnut: "nussbaum", oak: "eiche", blackoak: "schwarzeiche", plaster: "putz", plasterGrey: "putzgrau", floor: "boden", stone: "stein" };
+  const FILE = { walnut: "nussbaum", oak: "eiche", blackoak: "schwarzeiche", plaster: "putz", plasterGrey: "putzgrau", floor: "boden", stone: "stein", concrete: "beton" };
   // Foto-Material-Teile: Farbfoto + Relief, Wiederholung passend zur Fläche (Meter)
   function foto(key, wM, hM) {
     const f = FOTO[key], n = FILE[key];
@@ -89,10 +90,10 @@ function start() {
   floor.rotation.x = -Math.PI / 2; floor.position.z = 2.3; floor.receiveShadow = true;
   scene.add(floor);
 
-  // Dunkle Putzwand (Anthrazit): echtes Putz-Foto, dunkel eingefärbt, damit das Poster davor leuchtet
+  // Sichtbeton-Wand (Schalungsfugen, Ankerlöcher), kühl grau eingefärbt, damit das Poster davor leuchtet
   {
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.2),
-      new THREE.MeshStandardMaterial({ ...foto("plasterGrey", 8, 3.2), normalScale: new THREE.Vector2(0.8, 0.8), color: 0x4a4d51, roughness: 0.95 }));
+      new THREE.MeshStandardMaterial({ ...foto("concrete", 8, 3.2), normalScale: new THREE.Vector2(1.0, 1.0), color: 0x7d8084, roughness: 0.92 }));
     wall.position.set(0, 1.6, 0); wall.receiveShadow = true;
     scene.add(wall);
   }
