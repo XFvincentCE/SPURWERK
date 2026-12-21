@@ -9,6 +9,14 @@ Alle Dateien stammen von **Poly Haven** (https://polyhaven.com) und stehen unter
 | schwarzeiche_* | Black Oak Veneer (black_oak_veneer) | Jenelle van Heerden |
 | putz_* | White Stucco (white_stucco) | Amal Kumar |
 | boden_* | Wood Floor (wood_floor) | Dimitrios Savva |
+| stein_* | Castle Wall Slates (castle_wall_slates) | Rob Tuytel |
+| beton_* | Concrete Wall 006 (concrete_wall_006) | Charlotte Baglioni (Foto), Dario Barresi |
 | raum.hdr | Brown Photostudio 07 (brown_photostudio_07), 1K | Sergej Majboroda |
 
 `_diff` = Farbfoto, `_nor` = Relief (Normal Map, OpenGL). Heruntergeladen am 13.12.2026, neu komprimiert.
+
+stein_* heruntergeladen am 21.12.2026 (2K), Farbfoto grau eingefärbt, neu komprimiert, Relief auf 1024 px verkleinert.
+
+putzgrau_diff.jpg: aus putz_diff.jpg (White Stucco) am 21.12.2026 grau eingefärbt und weicher gemacht; Relief kommt aus putz_nor.jpg.
+
+beton_* heruntergeladen am 21.12.2026 (2K): Struktur und Relief aus dem Foto, Ankerlöcher aufgefüllt, Plattenfugen (0,6 × 1,2 m) selbst eingezeichnet, grau.

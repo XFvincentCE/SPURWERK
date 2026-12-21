@@ -12,6 +12,7 @@ orders/**/*.gpx
 
 .env
 .env.*
+!.env.example
 
 # Blender: Poly-Haven-Dateien sind zu groß fürs Repo (Anleitung: blender/README.md)
 /blender/assets/*
@@ -69,3 +70,4 @@ orders/**/*.gpx
 /.windsurf/
 /.zcode/
 /.zencoder/
+__pycache__/

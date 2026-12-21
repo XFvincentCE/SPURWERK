@@ -1,0 +1,3 @@
+Offizielle Strava-Grafiken von https://developers.strava.com/guidelines/
+Nutzung nur nach den Strava Brand Guidelines (Button führt zu strava.com/oauth, Logo nie größer als SPURWERK).
+Vincent hat die Ausnahme von Regel 2 (fremde Marken) für den Strava-Button am 17.12.2026 erlaubt.

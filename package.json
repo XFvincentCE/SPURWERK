@@ -5,10 +5,12 @@
   "description": "SPURWERK – Daten-Poster für Ausdauersportler",
   "scripts": {
     "dev": "node tools/serve.js",
+    "dev:handy": "node tools/serve.js --handy",
     "render": "node tools/render.js",
     "produktbilder": "node tools/produktbilder.js",
     "website-poster": "node tools/website-poster.js",
-    "neue-bestellung": "node tools/neue-bestellung.js"
+    "neue-bestellung": "node tools/neue-bestellung.js",
+    "shopify-theme": "node tools/shopify-theme.js"
   },
   "devDependencies": {
     "gsap": "^3.15.1",
