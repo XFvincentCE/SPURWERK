@@ -929,7 +929,7 @@ details.howto b { color: var(--ink); font-weight: 600; }
 .eyebrow { color: var(--olive); }                                   /* kleine Überschriften-Labels */
 .how .eyebrow, .cta .eyebrow, .product-more .mono { color: var(--olive-hi); } /* auf dunklen Flächen heller */
 .h2 em, .display em { color: var(--olive-grey); }                   /* zweiter Teil der Überschrift */
-/* Haupt-Buttons (Design yours, Order on Etsy): dunkles Oliv statt Schwarz */
+/* Haupt-Buttons (Design yours, Add to cart): dunkles Oliv statt Schwarz */
 .btn-brass { background: linear-gradient(180deg, #2A4A3D 0%, var(--olive) 55%, var(--olive-dk) 100%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 12px 26px -12px rgba(14,28,23,.8); }
 .btn-brass:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 18px 30px -12px rgba(14,28,23,.8); }
@@ -946,3 +946,64 @@ details.howto b { color: var(--ink); font-weight: 600; }
 .elev-line { stroke: var(--olive-hi); }                             /* Höhenprofil bei „So geht's“ */
 .ticker i { background: var(--olive-hi); }
 .footer-cols a:hover { color: var(--olive); }
+
+/* ---------- Bewegung (motion.js): Überschriften Wort für Wort ---------- */
+.words-split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
+.words-split .wi { display: inline-block; will-change: transform; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- Startbereich: echte Strecke über dem Foto (motion.js zeichnet sie) ---------- */
+.hero-trace { position: absolute; z-index: 1; right: 7%; top: 50%; translate: 0 -46%; height: min(78%, 680px); width: auto; aspect-ratio: 698 / 1000; pointer-events: none; overflow: visible; }
+.trace-line, .trace-glow { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.trace-line { stroke: #fff; stroke-width: 7; }
+.trace-glow { stroke: rgba(141,181,163,.35); stroke-width: 22; } /* Leuchten ohne teuren Filter */
+.hero-bg { will-change: transform; } /* eigene Ebene: der Zoom beim Laden kostet fast nichts */
+.trace-start { fill: none; stroke: #fff; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.trace-head { fill: var(--olive-hi, #8DB5A3); stroke: #fff; stroke-width: 3; vector-effect: non-scaling-stroke; opacity: 0; }
+@media (max-width: 1000px) { .hero-trace { right: -6%; height: 62%; opacity: .5; } }
+@media (max-width: 640px)  { .hero-trace { display: none; } } /* am Handy bleibt der Text frei lesbar */
+
+/* ---------- Shop: Foto-Serie lehnt an dunkler, waldgrüner Wand – das Poster ist die Lichtquelle ---------- */
+.nook.nook-dark { background: radial-gradient(ellipse 70% 60% at 50% 42%, #1D3329 0%, #0E1C17 62%, #08110D 100%); }
+.nook-dark .lean { box-shadow: 0 30px 40px -18px rgba(0,0,0,.85), 0 0 70px -6px rgba(141,181,163,.22); }
+.nook-dark .badge { background: #F4F5F2; color: #0E1C17; }
+.pmat img { height: auto; } /* width/height im HTML nur für den reservierten Platz, Größe kommt aus dem CSS */
+/* motion.js aktiv: nur noch Hover-Übergänge per CSS, Einblenden macht GSAP */
+.gsap-motion [data-reveal] { transition: box-shadow .3s, translate .3s var(--ease); }
+
+/* ---------- Konfigurator: Foto und Texte (upload.js) ---------- */
+.photo-row { display: grid; gap: 6px; }
+.photo-row .up-remove { padding-top: 2px; }
+#ph-surface { margin-top: 12px; }
+#ph-surface[hidden] { display: none; }
+.text-fields { clear: both; margin-top: 4px; }
+.photo-row { clear: both; }
+.text-fields .span2 { grid-column: 1 / -1; }
+.text-fields input::placeholder { color: #9aa29e; letter-spacing: .04em; }
+@media (max-width: 520px) { .text-fields { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Wand-Studio: Natursteinwand, keine Leuchte über dem Bild ---------- */
+.room .room-wall { background: url(img/textures/putzgrau_diff.jpg) 0 0 / 600px, #4a4d51; background-blend-mode: multiply; }
+.room-frame .plight { display: none; }
+
+/* Shop-Kacheln: Versand-Hinweis unter dem Preis */
+.ship-note { margin: 4px 0 0; font: 400 12px "Geist Mono", monospace; color: var(--muted); }
+
+/* Warenkorb-Symbol in der Leiste */
+.nav-cart { position: relative; display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: var(--ink); text-decoration: none; transition: background .2s; }
+.nav-cart:hover { background: rgba(15,20,30,.06); }
+.nav-cart:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cart-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--ink); color: #fff; font: 600 11px/18px Inter, sans-serif; text-align: center; }
+.cart-count[hidden] { display: none; }
+.nav .btn-sm { white-space: nowrap; }
+@media (max-width: 640px) { .nav-cart { margin-left: auto; margin-right: -14px; } }
+
+/* „Added to cart“-Fenster */
+.cart-pop { width: min(92vw, 420px); padding: 30px 28px 26px; border: 0; border-radius: var(--radius); background: #fff; color: var(--ink); box-shadow: 0 40px 80px -30px rgba(10,12,16,.45); }
+.cart-pop::backdrop { background: rgba(10,12,16,.45); }
+.cart-pop-title { margin: 0 0 4px; font: 700 24px/1.2 Inter, sans-serif; letter-spacing: -.03em; }
+.cart-pop .muted { margin: 0; font-size: 15px; }
+.cart-pop-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.cart-pop-actions .btn { flex: 1 1 150px; justify-content: center; cursor: pointer; font: inherit; font-weight: 600; }
+.cart-pop .btn-ghost { border: 1px solid var(--line); background: #fff; }
+#cfg-buy.is-busy { opacity: .6; pointer-events: none; }

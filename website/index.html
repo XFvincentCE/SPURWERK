@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <title>SPURWERK. Your route as a work of art</title>
-<meta name="description" content="Personalised data posters for runners, cyclists and triathletes: your GPX file becomes a print-ready poster file with map, stats and elevation profile.">
+<meta name="description" content="Personalised race posters for runners, triathletes and hybrid racers: your GPX file becomes a printed poster with your route, stats and elevation profile, shipped rolled in a tube.">
 <!-- Schriften Inter und Geist Mono liegen lokal in vendor/fonts (kein fremder Server, OFL-Lizenz) -->
 <link rel="preload" href="vendor/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -23,6 +23,11 @@
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
     </nav>
+    <!-- Warenkorb-Symbol: Anzahl kommt im Shop aus /cart.js (shop.js) -->
+    <a href="/cart" class="nav-cart" id="nav-cart" aria-label="Cart, 0 items">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+      <span class="cart-count" id="cart-count" hidden>0</span>
+    </a>
     <a href="#studio" class="btn btn-brass btn-sm">Design yours</a>
   </div>
 </header>
@@ -32,16 +37,23 @@
   <section class="hero">
     <!-- Sprint-Foto groß im Hintergrund, läuft nach unten weich in die Seite aus -->
     <div class="hero-bg" aria-hidden="true"></div>
+    <!-- Echte Laufstrecke (Demo-Route Reutlingen, aus demo/run.json) zeichnet sich beim Laden; ohne JavaScript steht sie fertig da -->
+    <svg class="hero-trace" viewBox="0 0 698 1000" aria-hidden="true" focusable="false">
+      <path class="trace-glow" d="M203.5 626.9L206.1 629.8L208.0 632.5L209.8 635.3L211.7 638.0L214.3 642.2L212.0 644.5L209.7 646.7L207.5 649.0L204.2 652.5L183.1 661.9L179.3 658.8L175.4 655.0L126.8 628.2L123.1 627.8L120.1 627.4L117.0 627.0L113.9 626.6L110.9 626.2L106.3 625.8L103.3 625.3L98.8 624.3L95.3 623.3L90.3 621.1L84.9 618.6L81.6 591.6L85.5 588.4L89.9 584.8L93.6 581.2L107.5 555.5L103.9 551.3L90.5 535.8L88.6 531.4L87.4 526.5L86.0 520.8L85.2 517.5L84.5 514.3L85.4 468.3L71.2 439.8L69.5 435.0L67.5 429.7L65.4 424.2L63.9 419.6L62.9 415.0L62.4 411.3L62.1 407.5L61.9 402.1L61.9 398.1L61.9 394.2L62.0 390.2L62.0 384.9L62.1 379.7L62.1 375.1L62.8 369.5L68.3 352.7L69.8 349.8L73.1 347.4L75.6 343.5L77.5 339.9L79.2 336.2L88.3 305.0L88.9 300.5L89.5 295.4L70.8 259.6L73.7 263.7L89.5 270.8L87.0 288.2L86.3 293.2L50.0 327.4L55.6 327.4L59.0 327.4L62.4 327.4L65.8 327.5L69.2 327.5L72.5 327.5L75.8 327.6L107.2 323.8L111.5 322.2L117.9 319.5L134.9 314.1L139.5 313.5L144.3 313.3L147.3 313.6L152.6 314.8L157.9 316.8L163.0 319.6L165.7 321.3L170.3 324.6L176.4 329.0L180.1 331.3L184.9 333.9L188.3 335.4L191.7 336.9L220.2 344.5L224.9 345.0L230.9 344.8L233.9 344.6L237.0 343.9L240.1 343.2L245.2 341.4L249.7 339.3L261.1 312.1L262.6 307.9L263.9 302.5L265.8 295.4L267.1 290.2L268.4 284.9L270.2 277.9L271.3 274.2L273.3 270.0L275.2 266.0L278.7 262.2L282.3 258.4L285.8 254.7L289.4 250.9L293.0 247.1L296.5 243.3L300.2 239.6L303.9 236.0L307.6 232.4L311.3 228.7L315.0 225.1L318.6 221.5L322.7 217.4L324.9 215.2L327.1 213.0L329.3 210.8L333.5 206.6L335.6 204.5L339.9 200.3L343.8 196.3L347.8 192.4L352.1 188.1L354.4 185.8L358.0 182.2L361.7 178.5L365.4 174.8L369.0 171.2L373.0 167.5L376.9 163.8L380.8 160.1L385.0 156.4L389.6 152.7L394.5 148.7L397.1 146.5L399.7 144.1L402.4 141.8L406.6 138.0L410.1 121.3L406.4 117.4L397.6 103.8L401.8 100.3L405.9 97.0L409.9 93.8L413.9 90.5L418.0 87.2L442.7 71.3L447.5 68.4L452.2 65.6L457.0 62.8L461.8 59.9L466.7 56.9L471.7 53.9L477.3 51.4L480.4 50.4L483.6 50.2L486.8 50.0L515.6 61.4L520.6 63.6L525.6 65.8L530.5 68.0L535.5 70.1L563.9 83.4L567.4 85.5L571.9 88.7L576.3 92.4L578.7 94.5L581.2 97.0L583.2 99.3L585.3 101.7L587.9 105.0L590.4 108.2L600.0 121.8L602.1 125.1L604.1 128.5L606.2 132.3L608.5 136.4L610.7 140.5L612.8 144.3L615.7 149.5L617.3 152.3L618.8 155.5L621.7 161.8L622.9 164.8L624.2 167.9L625.3 170.7L626.3 173.5L627.4 176.3L629.3 181.5L630.4 184.5L631.5 187.4L633.2 192.3L634.9 197.2L636.6 202.0L638.1 206.9L639.6 211.8L641.7 219.2L642.5 222.3L643.3 225.3L644.1 228.9L644.9 232.5L645.8 237.7L646.8 243.5L647.3 246.7L647.6 250.4L647.9 254.0L648.2 259.3L648.4 265.0L647.2 284.8L646.5 290.1L645.7 295.6L645.0 301.0L644.3 306.2L643.7 311.5L642.9 316.7L642.2 321.9L641.4 327.1L640.7 332.3L639.9 337.5L639.2 343.0L638.4 348.4L637.8 353.7L637.3 358.8L636.7 363.9L636.0 369.6L635.2 375.3L634.5 380.7L634.0 385.8L633.4 391.0L632.8 396.7L632.3 402.4L631.8 408.1L631.4 413.2L631.0 418.3L630.6 423.3L630.3 428.4L629.9 433.6L629.6 439.0L629.2 444.4L628.9 449.8L628.5 455.1L628.3 460.6L628.0 466.0L627.7 471.4L627.4 476.8L627.2 482.0L626.9 487.1L626.7 492.2L626.5 497.3L626.2 502.5L626.0 507.6L625.8 512.9L625.6 518.1L625.3 523.3L625.1 528.6L624.9 534.0L624.6 539.4L624.4 544.8L624.1 550.3L623.9 555.8L623.6 561.4L623.3 566.9L623.1 572.3L622.9 577.6L622.7 582.8L622.4 588.0L622.2 593.3L622.0 598.5L621.8 603.6L621.5 608.8L621.2 613.9L621.0 619.1L620.7 624.3L620.5 629.4L620.3 634.5L620.0 639.7L619.8 644.8L619.6 650.0L619.5 655.7L619.5 661.3L619.5 667.0L619.5 672.2L619.5 677.3L619.5 682.4L619.5 688.3L619.5 691.7L619.5 695.0L619.6 700.1L619.6 705.2L619.7 710.4L619.8 715.5L619.8 720.6L619.8 725.7L619.8 731.4L619.5 736.8L618.8 741.5L617.7 747.6L617.1 750.9L615.9 755.8L614.7 760.7L613.0 766.1L611.2 771.4L610.0 774.3L608.8 777.2L607.7 780.1L605.1 785.2L602.5 790.4L599.7 795.5L596.9 800.2L593.9 805.3L591.0 810.5L589.7 813.4L588.4 816.3L586.1 821.8L584.5 826.1L581.6 831.1L578.8 837.0L577.4 840.5L575.7 845.3L568.6 863.2L564.1 863.2L560.3 862.4L556.8 861.8L549.4 824.7L550.7 829.6L532.0 856.1L527.0 853.8L522.1 850.7L517.3 847.9L512.5 845.4L507.7 842.9L503.9 841.2L499.2 839.1L494.5 837.0L489.9 834.9L484.5 832.6L479.1 830.2L474.2 828.2L468.7 825.7L464.1 823.6L459.5 821.4L454.9 819.3L450.3 817.1L445.8 815.0L441.2 812.9L436.2 810.3L431.1 807.7L428.4 806.0L423.4 803.1L420.3 801.4L414.4 797.9L409.8 795.1L405.2 791.8L401.5 789.0L397.0 785.4L393.1 782.1L389.3 778.4L385.6 774.8L381.9 771.1L378.0 766.6L374.0 762.1L370.4 758.3L366.8 754.4L363.0 750.9L358.3 746.7L355.6 744.3L351.2 741.2L346.7 737.9L341.8 734.5L336.9 731.1L332.2 727.7L327.6 724.5L323.1 721.6L318.7 718.7L273.6 753.4L277.5 757.3L281.4 761.9L283.2 764.4L284.9 766.9L286.7 769.4L287.3 772.4L288.0 775.4L288.5 778.7L288.9 781.9L289.4 785.1L290.4 790.5L291.7 795.8L293.0 801.1L293.5 806.2L293.6 811.0L292.4 816.5L290.9 821.4L290.0 825.8L289.6 829.5L289.2 833.2L288.7 850.4L289.6 856.2L291.2 874.0L291.3 879.0L291.4 884.1L290.8 889.2L289.6 894.2L288.6 899.3L287.9 904.5L280.3 920.2L277.5 922.0L274.7 923.9L271.9 925.7L267.1 928.9L262.2 932.1L257.3 935.3L254.0 937.0L250.7 938.8L245.7 940.4L240.7 942.0L235.7 943.7L230.6 945.3L225.6 947.1L220.7 949.1L217.7 950.0L201.5 948.2L200.9 945.2L200.3 942.3L199.7 939.3L199.1 936.3L199.9 904.6L198.2 899.6L195.6 892.3L194.1 887.6L192.8 882.9L191.8 878.7L191.2 874.0L190.5 869.0L187.6 851.5L186.8 846.5L191.8 820.2L194.8 815.6L198.0 811.0L200.8 806.7L202.6 804.1L205.7 799.8L208.3 795.9L211.2 791.8L214.3 787.2L216.2 784.6L218.6 781.1L221.0 777.9L224.0 773.9L227.7 768.9L270.4 723.3L273.2 718.7L274.7 716.1L271.4 713.8L242.2 689.1L236.7 689.1L230.2 688.4L226.1 687.5L222.6 686.0L218.1 683.6L213.7 681.2L208.9 678.4L204.2 675.6L199.6 672.8L195.1 670.0L182.0 658.2L184.9 654.6L186.9 652.3L189.0 650.0L191.6 646.0L194.2 640.8L204.4 626.1"/>
+      <path class="trace-line" d="M203.5 626.9L206.1 629.8L208.0 632.5L209.8 635.3L211.7 638.0L214.3 642.2L212.0 644.5L209.7 646.7L207.5 649.0L204.2 652.5L183.1 661.9L179.3 658.8L175.4 655.0L126.8 628.2L123.1 627.8L120.1 627.4L117.0 627.0L113.9 626.6L110.9 626.2L106.3 625.8L103.3 625.3L98.8 624.3L95.3 623.3L90.3 621.1L84.9 618.6L81.6 591.6L85.5 588.4L89.9 584.8L93.6 581.2L107.5 555.5L103.9 551.3L90.5 535.8L88.6 531.4L87.4 526.5L86.0 520.8L85.2 517.5L84.5 514.3L85.4 468.3L71.2 439.8L69.5 435.0L67.5 429.7L65.4 424.2L63.9 419.6L62.9 415.0L62.4 411.3L62.1 407.5L61.9 402.1L61.9 398.1L61.9 394.2L62.0 390.2L62.0 384.9L62.1 379.7L62.1 375.1L62.8 369.5L68.3 352.7L69.8 349.8L73.1 347.4L75.6 343.5L77.5 339.9L79.2 336.2L88.3 305.0L88.9 300.5L89.5 295.4L70.8 259.6L73.7 263.7L89.5 270.8L87.0 288.2L86.3 293.2L50.0 327.4L55.6 327.4L59.0 327.4L62.4 327.4L65.8 327.5L69.2 327.5L72.5 327.5L75.8 327.6L107.2 323.8L111.5 322.2L117.9 319.5L134.9 314.1L139.5 313.5L144.3 313.3L147.3 313.6L152.6 314.8L157.9 316.8L163.0 319.6L165.7 321.3L170.3 324.6L176.4 329.0L180.1 331.3L184.9 333.9L188.3 335.4L191.7 336.9L220.2 344.5L224.9 345.0L230.9 344.8L233.9 344.6L237.0 343.9L240.1 343.2L245.2 341.4L249.7 339.3L261.1 312.1L262.6 307.9L263.9 302.5L265.8 295.4L267.1 290.2L268.4 284.9L270.2 277.9L271.3 274.2L273.3 270.0L275.2 266.0L278.7 262.2L282.3 258.4L285.8 254.7L289.4 250.9L293.0 247.1L296.5 243.3L300.2 239.6L303.9 236.0L307.6 232.4L311.3 228.7L315.0 225.1L318.6 221.5L322.7 217.4L324.9 215.2L327.1 213.0L329.3 210.8L333.5 206.6L335.6 204.5L339.9 200.3L343.8 196.3L347.8 192.4L352.1 188.1L354.4 185.8L358.0 182.2L361.7 178.5L365.4 174.8L369.0 171.2L373.0 167.5L376.9 163.8L380.8 160.1L385.0 156.4L389.6 152.7L394.5 148.7L397.1 146.5L399.7 144.1L402.4 141.8L406.6 138.0L410.1 121.3L406.4 117.4L397.6 103.8L401.8 100.3L405.9 97.0L409.9 93.8L413.9 90.5L418.0 87.2L442.7 71.3L447.5 68.4L452.2 65.6L457.0 62.8L461.8 59.9L466.7 56.9L471.7 53.9L477.3 51.4L480.4 50.4L483.6 50.2L486.8 50.0L515.6 61.4L520.6 63.6L525.6 65.8L530.5 68.0L535.5 70.1L563.9 83.4L567.4 85.5L571.9 88.7L576.3 92.4L578.7 94.5L581.2 97.0L583.2 99.3L585.3 101.7L587.9 105.0L590.4 108.2L600.0 121.8L602.1 125.1L604.1 128.5L606.2 132.3L608.5 136.4L610.7 140.5L612.8 144.3L615.7 149.5L617.3 152.3L618.8 155.5L621.7 161.8L622.9 164.8L624.2 167.9L625.3 170.7L626.3 173.5L627.4 176.3L629.3 181.5L630.4 184.5L631.5 187.4L633.2 192.3L634.9 197.2L636.6 202.0L638.1 206.9L639.6 211.8L641.7 219.2L642.5 222.3L643.3 225.3L644.1 228.9L644.9 232.5L645.8 237.7L646.8 243.5L647.3 246.7L647.6 250.4L647.9 254.0L648.2 259.3L648.4 265.0L647.2 284.8L646.5 290.1L645.7 295.6L645.0 301.0L644.3 306.2L643.7 311.5L642.9 316.7L642.2 321.9L641.4 327.1L640.7 332.3L639.9 337.5L639.2 343.0L638.4 348.4L637.8 353.7L637.3 358.8L636.7 363.9L636.0 369.6L635.2 375.3L634.5 380.7L634.0 385.8L633.4 391.0L632.8 396.7L632.3 402.4L631.8 408.1L631.4 413.2L631.0 418.3L630.6 423.3L630.3 428.4L629.9 433.6L629.6 439.0L629.2 444.4L628.9 449.8L628.5 455.1L628.3 460.6L628.0 466.0L627.7 471.4L627.4 476.8L627.2 482.0L626.9 487.1L626.7 492.2L626.5 497.3L626.2 502.5L626.0 507.6L625.8 512.9L625.6 518.1L625.3 523.3L625.1 528.6L624.9 534.0L624.6 539.4L624.4 544.8L624.1 550.3L623.9 555.8L623.6 561.4L623.3 566.9L623.1 572.3L622.9 577.6L622.7 582.8L622.4 588.0L622.2 593.3L622.0 598.5L621.8 603.6L621.5 608.8L621.2 613.9L621.0 619.1L620.7 624.3L620.5 629.4L620.3 634.5L620.0 639.7L619.8 644.8L619.6 650.0L619.5 655.7L619.5 661.3L619.5 667.0L619.5 672.2L619.5 677.3L619.5 682.4L619.5 688.3L619.5 691.7L619.5 695.0L619.6 700.1L619.6 705.2L619.7 710.4L619.8 715.5L619.8 720.6L619.8 725.7L619.8 731.4L619.5 736.8L618.8 741.5L617.7 747.6L617.1 750.9L615.9 755.8L614.7 760.7L613.0 766.1L611.2 771.4L610.0 774.3L608.8 777.2L607.7 780.1L605.1 785.2L602.5 790.4L599.7 795.5L596.9 800.2L593.9 805.3L591.0 810.5L589.7 813.4L588.4 816.3L586.1 821.8L584.5 826.1L581.6 831.1L578.8 837.0L577.4 840.5L575.7 845.3L568.6 863.2L564.1 863.2L560.3 862.4L556.8 861.8L549.4 824.7L550.7 829.6L532.0 856.1L527.0 853.8L522.1 850.7L517.3 847.9L512.5 845.4L507.7 842.9L503.9 841.2L499.2 839.1L494.5 837.0L489.9 834.9L484.5 832.6L479.1 830.2L474.2 828.2L468.7 825.7L464.1 823.6L459.5 821.4L454.9 819.3L450.3 817.1L445.8 815.0L441.2 812.9L436.2 810.3L431.1 807.7L428.4 806.0L423.4 803.1L420.3 801.4L414.4 797.9L409.8 795.1L405.2 791.8L401.5 789.0L397.0 785.4L393.1 782.1L389.3 778.4L385.6 774.8L381.9 771.1L378.0 766.6L374.0 762.1L370.4 758.3L366.8 754.4L363.0 750.9L358.3 746.7L355.6 744.3L351.2 741.2L346.7 737.9L341.8 734.5L336.9 731.1L332.2 727.7L327.6 724.5L323.1 721.6L318.7 718.7L273.6 753.4L277.5 757.3L281.4 761.9L283.2 764.4L284.9 766.9L286.7 769.4L287.3 772.4L288.0 775.4L288.5 778.7L288.9 781.9L289.4 785.1L290.4 790.5L291.7 795.8L293.0 801.1L293.5 806.2L293.6 811.0L292.4 816.5L290.9 821.4L290.0 825.8L289.6 829.5L289.2 833.2L288.7 850.4L289.6 856.2L291.2 874.0L291.3 879.0L291.4 884.1L290.8 889.2L289.6 894.2L288.6 899.3L287.9 904.5L280.3 920.2L277.5 922.0L274.7 923.9L271.9 925.7L267.1 928.9L262.2 932.1L257.3 935.3L254.0 937.0L250.7 938.8L245.7 940.4L240.7 942.0L235.7 943.7L230.6 945.3L225.6 947.1L220.7 949.1L217.7 950.0L201.5 948.2L200.9 945.2L200.3 942.3L199.7 939.3L199.1 936.3L199.9 904.6L198.2 899.6L195.6 892.3L194.1 887.6L192.8 882.9L191.8 878.7L191.2 874.0L190.5 869.0L187.6 851.5L186.8 846.5L191.8 820.2L194.8 815.6L198.0 811.0L200.8 806.7L202.6 804.1L205.7 799.8L208.3 795.9L211.2 791.8L214.3 787.2L216.2 784.6L218.6 781.1L221.0 777.9L224.0 773.9L227.7 768.9L270.4 723.3L273.2 718.7L274.7 716.1L271.4 713.8L242.2 689.1L236.7 689.1L230.2 688.4L226.1 687.5L222.6 686.0L218.1 683.6L213.7 681.2L208.9 678.4L204.2 675.6L199.6 672.8L195.1 670.0L182.0 658.2L184.9 654.6L186.9 652.3L189.0 650.0L191.6 646.0L194.2 640.8L204.4 626.1"/>
+      <circle class="trace-start" cx="203.5" cy="626.9" r="9"/>
+      <circle class="trace-head" cx="203.5" cy="626.9" r="7"/>
+    </svg>
     <div class="container hero-grid">
       <div class="hero-text">
         <h1 class="hero-title">Your route.<br>As a work of art.</h1>
-        <p class="lead">Your GPX file becomes a print-ready poster file with a real street map, your numbers and the elevation profile.</p>
+        <p class="lead">Your GPX file becomes a printed poster with your route glowing on top, your numbers and the elevation profile.</p>
         <div class="buttons">
           <a href="#shop" class="btn btn-light">Shop posters</a>
           <a href="#studio" class="btn btn-outline">Try it on a wall</a>
         </div>
-        <!-- TODO: Preis an deine Etsy-Preise anpassen -->
-        <p class="hero-price"><strong>From €24</strong> · Print file, no printed poster · Preview within 48 hours</p>
+        <!-- Platzhalter-Preis; im Shop später aus Shopify (Schritt 2) -->
+        <p class="hero-price"><strong>From €24</strong> · Printed and shipped in Germany · Preview within 48 hours</p>
       </div>
     </div>
   </section>
@@ -51,8 +63,8 @@
     <div class="container usp-grid">
       <div class="usp" data-reveal><div><strong>Preview before delivery</strong><span>You see your poster before you get it.</span></div></div>
       <div class="usp" data-reveal><div><strong>Free corrections</strong><span>If something isn't right, I change it.</span></div></div>
-      <div class="usp" data-reveal><div><strong>A4, A3 and A2</strong><span>PNG and PDF in print quality.</span></div></div>
-      <div class="usp" data-reveal><div><strong>Secure payment</strong><span>Order and pay via Etsy.</span></div></div>
+      <div class="usp" data-reveal><div><strong>A4, A3 and A2</strong><span>Printed on premium matte paper.</span></div></div>
+      <div class="usp" data-reveal><div><strong>Secure checkout</strong><span>Card, PayPal, Apple Pay.</span></div></div>
     </div>
   </section>
 
@@ -64,61 +76,55 @@
           <p class="eyebrow">Shop</p>
           <h2 class="h2" data-reveal>Choose your <em>discipline.</em></h2>
         </div>
-        <p class="muted" data-reveal>I make every poster from your own route. Five disciplines, five designs.</p>
+        <p class="muted" data-reveal>Your race photo in black and white, your route glowing on top. You send both after ordering.</p>
       </div>
 
-      <!-- Jede Kachel: weiße Karte, Poster auf grauer Fläche. Link zum Etsy-Angebot (TODO). -->
+      <!-- Jede Kachel: weiße Karte, Poster auf grauer Fläche. Link auf /products/film-poster-<disziplin>; Preis lädt shop.js aus Shopify (lokal: Platzhalter, Link ins Wand-Studio). -->
       <div class="products">
         <article class="product" data-reveal>
-          <a href="https://www.etsy.com/" target="_blank" rel="noopener" class="nook" data-sport="run">
+          <a href="/products/film-poster-marathon" class="nook nook-dark" data-sport="run" data-fixed>
             <span class="badge">Popular</span>
-            <div class="pframe f-none lean"><div class="pmat"><img src="img/posters/run-kontrast.jpg" alt="Running poster"></div></div>
+            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="img/fotoserie/marathon.jpg" alt="Marathon poster: race photo in black and white with the route glowing on top"></div></div>
             
           </a>
           <div class="product-body">
             <div class="product-row"><h3>Running poster</h3><span class="price">from €24</span></div>
-            <p class="muted">City run, half marathon, marathon.</p>
+            <p class="muted">Marathon and half marathon.</p>
+            <p class="ship-note">+ shipping · calculated at checkout</p>
           </div>
         </article>
         <article class="product" data-reveal>
-          <a href="https://www.etsy.com/" target="_blank" rel="noopener" class="nook" data-sport="trail">
-            <div class="pframe f-none lean"><div class="pmat"><img src="img/posters/trail-papier.jpg" alt="Trail poster"></div></div>
+          <a href="/products/film-poster-trail" class="nook nook-dark" data-sport="trail" data-fixed>
+            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="img/fotoserie/trail.jpg" alt="Ultra trail poster: race photo in black and white with the route glowing on top"></div></div>
             
           </a>
           <div class="product-body">
             <div class="product-row"><h3>Trail poster</h3><span class="price">from €24</span></div>
-            <p class="muted">With elevation profile and elevation gain.</p>
+            <p class="muted">Ultra and mountain races.</p>
+            <p class="ship-note">+ shipping · calculated at checkout</p>
           </div>
         </article>
         <article class="product" data-reveal>
-          <a href="https://www.etsy.com/" target="_blank" rel="noopener" class="nook" data-sport="bike">
-            <div class="pframe f-none lean"><div class="pmat"><img src="img/posters/bike-kontrast.jpg" alt="Cycling poster"></div></div>
-            
-          </a>
-          <div class="product-body">
-            <div class="product-row"><h3>Cycling poster</h3><span class="price">from €24</span></div>
-            <p class="muted">Mountain passes, sportives, favourite loops.</p>
-          </div>
-        </article>
-        <article class="product" data-reveal>
-          <a href="https://www.etsy.com/" target="_blank" rel="noopener" class="nook" data-sport="tri">
-            <div class="pframe f-none lean"><div class="pmat"><img src="img/posters/tri-kontrast.jpg" alt="Triathlon poster"></div></div>
+          <a href="/products/film-poster-triathlon" class="nook nook-dark" data-sport="tri" data-fixed>
+            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="img/fotoserie/triathlon.jpg" alt="Triathlon poster: bike photo in black and white with the route glowing on top"></div></div>
             
           </a>
           <div class="product-body">
             <div class="product-row"><h3>Triathlon poster</h3><span class="price">from €29</span></div>
-            <p class="muted">Swim, bike and run on one sheet.</p>
+            <p class="muted">Swim and bike splits on one sheet.</p>
+            <p class="ship-note">+ shipping · calculated at checkout</p>
           </div>
         </article>
         <article class="product" data-reveal>
-          <a href="https://www.etsy.com/" target="_blank" rel="noopener" class="nook" data-sport="hybrid">
+          <a href="/products/film-poster-hybrid" class="nook nook-dark" data-sport="hybrid" data-fixed>
             <span class="badge">New</span>
-            <div class="pframe f-none lean"><div class="pmat"><img src="img/posters/hybrid-nacht.jpg" alt="Hybrid race poster"></div></div>
+            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="img/fotoserie/hybrid.jpg" alt="Hybrid race poster: glowing bars for 8 runs over a dark race photo"></div></div>
             
           </a>
           <div class="product-body">
             <div class="product-row"><h3>Hybrid race poster</h3><span class="price">from €29</span></div>
             <p class="muted">8 runs, 8 stations, one time.</p>
+            <p class="ship-note">+ shipping · calculated at checkout</p>
           </div>
         </article>
         <a class="product product-more" href="#studio" data-reveal>
@@ -141,7 +147,7 @@
           <div class="room-light"></div>
           <div class="pframe f-black room-frame" id="room-frame" style="--w:21">
             <span class="plight" aria-hidden="true"><span></span></span>
-            <div class="pmat"><img id="cfg-img" src="img/posters/run-papier.jpg" alt="Poster preview"></div>
+            <div class="pmat"><img width="800" height="1131" loading="lazy" decoding="async" id="cfg-img" src="img/fotoserie/marathon.jpg" alt="Poster preview"></div>
             <i class="glass"></i>
           </div>
           <div class="sideboard"><span></span></div>
@@ -164,6 +170,19 @@
         <h2 class="h2">See it on <em>your wall.</em></h2>
         <p class="config-price"><strong id="cfg-price">€24</strong><span class="muted">including preview and corrections</span></p>
 
+        <!-- Disziplin: bestimmt Produkt (film-poster-<disziplin>), Beispielwerte und Hybrid-Balken.
+             TODO: Preise pro Größe an deine Shop-Preise anpassen (data-price), Aufpreise in data-extra -->
+        <fieldset class="option">
+          <legend>Discipline <span id="cfg-sport-name">Marathon</span></legend>
+          <div class="chips" data-group="sport">
+            <button type="button" class="chip is-active" data-value="Marathon" data-key="marathon" data-extra="0">Marathon</button>
+            <button type="button" class="chip" data-value="Half marathon" data-key="half" data-extra="0">Half marathon</button>
+            <button type="button" class="chip" data-value="Trail" data-key="trail" data-extra="0">Trail</button>
+            <button type="button" class="chip" data-value="Triathlon" data-key="tri" data-extra="5">Triathlon</button>
+            <button type="button" class="chip" data-value="Hybrid race" data-key="hybrid" data-extra="5">Hybrid race</button>
+          </div>
+        </fieldset>
+
         <!-- Eigene Aktivität: Datei wird nur im Browser gelesen (upload.js), nie hochgeladen -->
         <fieldset class="option upload" id="upload">
           <legend>Your route <span id="up-name">Example</span></legend>
@@ -172,11 +191,11 @@
           <div class="drops">
             <!-- Strava: immer sichtbar (strava.js). Mit Strava-App = Login, ohne = Hinweis zum GPX-Export. data-api = Adresse der Login-Funktion, leer = dieser Server -->
             <div class="strava" id="strava" data-api="" hidden>
-              <a id="strava-connect" class="logo-btn" title="Connect with Strava"><img src="img/marken/strava.png" alt="Connect with Strava" width="64" height="64"></a>
+              <a id="strava-connect" class="logo-btn" title="Connect with Strava"><img loading="lazy" decoding="async" src="img/marken/strava.png" alt="Connect with Strava" width="64" height="64"></a>
             </div>
             <label class="drop logo-btn" id="up-drop-adidas" data-source="adidas Running file" title="adidas Running: upload GPX, TCX or FIT">
               <input type="file" id="up-file-adidas" accept=".gpx,.tcx,.fit,.gz" aria-label="adidas Running: upload GPX, TCX or FIT">
-              <img src="img/marken/adidas-running.png" alt="" width="64" height="64">
+              <img loading="lazy" decoding="async" src="img/marken/adidas-running.png" alt="" width="64" height="64">
             </label>
             <label class="drop drop-file" id="up-drop">
               <input type="file" id="up-file" accept=".gpx,.tcx,.fit,.gz">
@@ -190,16 +209,10 @@
             <p class="strava-head">Pick an activity <button type="button" id="strava-off" class="up-remove">Disconnect</button></p>
             <ul id="strava-items"></ul>
             <button type="button" id="strava-more" class="strava-more">Show more</button>
-            <img class="strava-powered" src="img/strava/powered-by.svg" alt="Powered by Strava" width="146" height="15">
+            <img loading="lazy" decoding="async" class="strava-powered" src="img/strava/powered-by.svg" alt="Powered by Strava" width="146" height="15">
           </div>
           <p class="up-status" id="up-status" role="status" hidden></p>
-          <div class="up-fields" id="up-fields" hidden>
-            <label>Title<input type="text" data-up="title" maxlength="40" placeholder="City Half Marathon"></label>
-            <label>Place<input type="text" data-up="location" maxlength="40" placeholder="Reutlingen"></label>
-            <label>Date<input type="text" data-up="date" maxlength="30"></label>
-            <label>Name<input type="text" data-up="athlete" maxlength="30" placeholder="Optional"></label>
-            <button type="button" class="up-remove" id="up-remove">Remove my route</button>
-          </div>
+          <button type="button" class="up-remove" id="up-remove" hidden>Remove my route</button>
           <details class="howto">
             <summary>How do I get my file?</summary>
             <ol>
@@ -211,26 +224,33 @@
           </details>
         </fieldset>
 
-        <!-- TODO: Preise pro Größe an deine Etsy-Preise anpassen (data-price) -->
-        <fieldset class="option">
-          <legend>Discipline <span id="cfg-sport-name">Running</span></legend>
-          <div class="chips" data-group="sport">
-            <button type="button" class="chip is-active" data-value="Running" data-key="run" data-extra="0">Running</button>
-            <button type="button" class="chip" data-value="Trail" data-key="trail" data-extra="0">Trail</button>
-            <button type="button" class="chip" data-value="Cycling" data-key="bike" data-extra="0">Cycling</button>
-            <button type="button" class="chip" data-value="Triathlon" data-key="tri" data-extra="5">Triathlon</button>
-            <button type="button" class="chip" data-value="Hybrid race" data-key="hybrid" data-extra="5">Hybrid race</button>
+        <!-- Foto: bleibt im Browser (Objekt-Adresse), wird nie hochgeladen. Ohne Foto: Fläche wählen -->
+        <fieldset class="option upload" id="photo">
+          <legend>Your photo <span id="ph-name">Optional</span></legend>
+          <div class="photo-row">
+            <label class="drop drop-file drop-photo" id="ph-drop">
+              <input type="file" id="ph-file" accept="image/jpeg,image/png,image/webp,image/heic">
+              <span class="drop-icon" aria-hidden="true">↑</span>
+              <span class="drop-text"><strong>Add a race photo</strong><small>JPG or PNG, shown in black and white</small></span>
+            </label>
+            <button type="button" class="up-remove" id="ph-remove" hidden>Remove photo</button>
+          </div>
+          <div class="chips" id="ph-surface" aria-label="Background without a photo">
+            <button type="button" class="chip is-active" data-surface="dark">Dark grain</button>
+            <button type="button" class="chip" data-surface="light">Light</button>
+            <button type="button" class="chip" data-surface="pattern">Pattern</button>
           </div>
         </fieldset>
 
-        <fieldset class="option">
-          <legend>Design <span id="cfg-theme-name">Paper</span></legend>
-          <div class="swatches" data-group="theme">
-            <button type="button" class="swatch is-active" data-value="Paper" data-key="papier" style="--bg:#f3efe6;--accent:#d6452b" aria-label="Paper"></button>
-            <button type="button" class="swatch" data-value="Night" data-key="nacht" style="--bg:#0f1318;--accent:#f2b134" aria-label="Night"></button>
-            <button type="button" class="swatch" data-value="Navy" data-key="marine" style="--bg:#13203a;--accent:#ff8a3d" aria-label="Navy"></button>
-            <button type="button" class="swatch" data-value="Sage" data-key="salbei" style="--bg:#e6eae1;--accent:#1d5a43" aria-label="Sage"></button>
-            <button type="button" class="swatch" data-value="Contrast" data-key="kontrast" style="--bg:#ffffff;--accent:#1f4fff" aria-label="Contrast"></button>
+        <!-- Texte auf dem Poster: vorausgefüllt, jederzeit änderbar -->
+        <fieldset class="option" id="texts">
+          <legend>Text on the poster</legend>
+          <div class="up-fields text-fields">
+            <label class="span2">Race<input type="text" data-t="race" maxlength="36" placeholder="YOUR RACE"></label>
+            <label class="span2">Location<input type="text" data-t="place" maxlength="36" placeholder="YOUR CITY, YOUR COUNTRY"></label>
+            <label>Name<input type="text" data-t="name" maxlength="28" placeholder="YOUR NAME"></label>
+            <label>Bib<input type="text" data-t="bib" maxlength="8" placeholder="0000" inputmode="numeric"></label>
+            <label class="span2">Date<input type="text" data-t="date" maxlength="24" placeholder="DD.MM.YYYY"></label>
           </div>
         </fieldset>
 
@@ -246,13 +266,13 @@
         <!-- Vorschau immer im schwarzen Holzrahmen mit Passepartout vor einer glatten dunkelgrauen Wand -->
         <p class="opt-fixed">Shown in a black wooden frame on a dark grey wall.</p>
 
-        <!-- TODO: hier den Link zu deinem Etsy-Shop eintragen -->
-        <a href="https://www.etsy.com/" id="cfg-buy" class="btn btn-brass btn-block" target="_blank" rel="noopener">Order on Etsy <span class="arrow">↗</span></a>
+        <!-- Warenkorb: upload.js legt im Shopify-Shop die passende Variante mit allen Angaben in den Warenkorb -->
+        <a href="#studio" id="cfg-buy" class="btn btn-brass btn-block">Add to cart</a>
         <p class="up-note" id="up-note" hidden></p>
         <ul class="config-notes">
-          <li>After ordering, send your GPX file via message.</li>
-          <li>You get a preview first, then the print file.</li>
-          <li>Print file (PNG and PDF), not a printed poster. Frame not included.</li>
+          <li>After checkout, reply to your order email with your GPX file (and photo).</li>
+          <li>You get a preview first, then I print and ship.</li>
+          <li>Printed poster, shipped rolled in a tube. Frame not included.</li>
         </ul>
       </div>
     </div>
@@ -263,16 +283,16 @@
     <div class="container">
       <div class="split-head">
         <div>
-          <p class="eyebrow">Five designs</p>
+          <p class="eyebrow">The series</p>
           <h2 class="h2" data-reveal>One wall. <em>Every race.</em></h2>
         </div>
-        <p class="muted" data-reveal>Mix designs and disciplines into a gallery wall.</p>
+        <p class="muted" data-reveal>Mix your races into a gallery wall.</p>
       </div>
       <div class="gallery-wall">
-        <button type="button" class="pframe f-none g1" data-sport="run" data-theme="nacht" data-reveal><div class="pmat"><img src="img/posters/run-nacht.jpg" alt="Running poster, Night design"></div></button>
-        <button type="button" class="pframe f-white g2" data-sport="trail" data-theme="papier" data-reveal><div class="pmat"><img src="img/posters/trail-papier.jpg" alt="Trail poster, Paper design"></div></button>
-        <button type="button" class="pframe f-black g3" data-sport="tri" data-theme="salbei" data-reveal><div class="pmat"><img src="img/posters/tri-salbei.jpg" alt="Triathlon poster, Sage design"></div></button>
-        <button type="button" class="pframe f-white g4" data-sport="bike" data-theme="kontrast" data-reveal><div class="pmat"><img src="img/posters/bike-kontrast.jpg" alt="Cycling poster, Contrast design"></div></button>
+        <button type="button" class="pframe f-none g1" data-sport="marathon" data-reveal><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="img/fotoserie/marathon.jpg" alt="Marathon poster: race photo in black and white with the route glowing on top"></div></button>
+        <button type="button" class="pframe f-white g2" data-sport="trail" data-reveal><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="img/fotoserie/trail.jpg" alt="Trail poster: runner photo in black and white with the route glowing on top"></div></button>
+        <button type="button" class="pframe f-black g3" data-sport="hybrid" data-reveal><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="img/fotoserie/hybrid.jpg" alt="Hybrid race poster: photo in black and white with glowing lap bars"></div></button>
+        <button type="button" class="pframe f-white g4" data-sport="half" data-reveal><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="img/fotoserie/halbmarathon.jpg" alt="Half marathon poster: race photo in black and white with the route glowing on top"></div></button>
       </div>
     </div>
   </section>
@@ -291,7 +311,7 @@
         <article class="card" data-reveal>
           <span class="step-num">01</span>
           <h3>Order and send your GPX</h3>
-          <p>Order on Etsy, then send the GPX file from your watch or sports app via message. Add your title, name and preferred design.</p>
+          <p>Design your poster in the wall studio and pay securely in the shop. Then reply to your order email with your GPX file and photo.</p>
         </article>
         <article class="card" data-reveal>
           <span class="step-num">02</span>
@@ -300,8 +320,8 @@
         </article>
         <article class="card" data-reveal>
           <span class="step-num">03</span>
-          <h3>Get your file</h3>
-          <p>Once you approve, you receive the print file in full resolution.</p>
+          <h3>Get your poster</h3>
+          <p>Once you approve, I print it and ship it to you.</p>
         </article>
       </div>
     </div>
@@ -309,7 +329,7 @@
 
   <!-- ================= GIFT ================= -->
   <section class="split">
-    <img class="split-img bw" src="img/finish.jpg" alt="Two athletes lying exhausted on the finish line, black and white">
+    <img width="1472" height="1840" loading="lazy" decoding="async" class="split-img bw" src="img/finish.jpg" alt="Two athletes lying exhausted on the finish line, black and white">
     <div class="split-text">
       <p class="eyebrow">As a gift</p>
       <h2 class="h2" data-reveal>The gift <em>for finishers.</em></h2>
@@ -329,10 +349,10 @@
       <p class="eyebrow">What's on it</p>
       <h2 class="h2" data-reveal>Your data. <em>On one sheet.</em></h2>
       <div class="details">
-        <div data-reveal><span class="num">Map</span><h3>Real street map</h3><p class="muted">Streets, water and parks from OpenStreetMap.</p></div>
+        <div data-reveal><span class="num">Route</span><h3>Your exact route</h3><p class="muted">Drawn from your GPX file, glowing on top of your photo.</p></div>
         <div data-reveal><span class="num">Route</span><h3>Your route</h3><p class="muted">Highlighted in one colour, optionally by pace or heart rate.</p></div>
         <div data-reveal><span class="num">Profile</span><h3>Elevation profile</h3><p class="muted">Every climb visible, plus distance, time, pace and elevation gain.</p></div>
-        <div data-reveal><span class="num">Print</span><h3>Print-ready</h3><p class="muted">A4, A3 or A2 in print quality, as PNG and PDF.</p></div>
+        <div data-reveal><span class="num">Print</span><h3>Printed</h3><p class="muted">A4, A3 or A2 on premium matte paper.</p></div>
       </div>
     </div>
   </section>
@@ -340,7 +360,7 @@
   <!-- ================= ABOUT ================= -->
   <section class="section section-tight">
     <div class="container about">
-      <img class="about-img bw" src="img/laeufer.jpg" alt="Runner in a white singlet in motion, black and white" data-reveal>
+      <img width="736" height="920" loading="lazy" decoding="async" class="about-img bw" src="img/laeufer.jpg" alt="Runner in a white singlet in motion, black and white" data-reveal>
       <div>
         <p class="eyebrow">Behind SPURWERK</p>
         <h2 class="h2" data-reveal>Made by someone <em>who runs.</em></h2>
@@ -357,11 +377,10 @@
         <h2 class="h2">Good <em>to know.</em></h2>
       </div>
       <div class="faq-list">
-        <details><summary>How do I order?</summary><p>You order and pay via Etsy. Afterwards, send me your GPX file, the title and your preferred design as a message on Etsy.</p></details>
+        <details><summary>How do I order?</summary><p>Design your poster in the wall studio and pay in the shop. Afterwards, reply to your order email with your GPX file and photo.</p></details>
         <details><summary>How do I get my GPX file?</summary><p>In almost every watch or sports app you can open an activity and export it as GPX. If you get stuck, message me and I'll help you step by step.</p></details>
-        <details><summary>Do I get a printed poster?</summary><p>At the moment you get a print file (PNG and PDF) in A4, A3 or A2. You can have it printed at a print shop or an online printing service. Tip: matte paper from 200 g/m².</p></details>
         <details><summary>Is the frame included?</summary><p>No. Frames and walls in the wall studio are only there to show how it could look. A4, A3 and A2 fit standard frames from any furniture or home store.</p></details>
-        <details><summary>Can I see what it looks like first?</summary><p>Yes. You get a watermarked preview first. Only when everything is right do you get the print file. Small corrections are free.</p></details>
+        <details><summary>Can I see what it looks like first?</summary><p>Yes. You get a watermarked preview first. Only when everything is right do I print it. Small corrections are free.</p></details>
         <details><summary>How long does it take?</summary><p>The preview usually arrives within 48 hours of receiving your GPX file.</p></details>
         <details><summary>What happens to my data?</summary><p>I only use your GPX file for your poster and delete it once the order is complete. I never publish or share it.</p></details>
       </div>
@@ -375,14 +394,23 @@
         <div class="cta-inner">
           <p class="eyebrow">Order now</p>
           <h2 class="display cta-title">Ready for <em>your route?</em></h2>
-          <p>Order on Etsy, send your GPX file, approve the preview.</p>
-          <!-- TODO: hier den Link zu deinem Etsy-Shop eintragen -->
-          <a href="https://www.etsy.com/" class="btn btn-brass" target="_blank" rel="noopener">Go to Etsy shop <span class="arrow">↗</span></a>
+          <p>Add it to your cart, send your GPX file, approve the preview.</p>
+          <a href="#shop" class="btn btn-brass">Shop posters</a>
         </div>
       </div>
     </div>
   </section>
 </main>
+
+<!-- Fenster nach „Add to cart“ (upload.js) -->
+<dialog class="cart-pop" id="cart-pop" aria-labelledby="cart-pop-title">
+  <p class="cart-pop-title" id="cart-pop-title">Added to cart</p>
+  <p class="muted" id="cart-pop-item"></p>
+  <div class="cart-pop-actions">
+    <a href="/checkout" class="btn btn-brass">Checkout</a>
+    <button type="button" class="btn btn-ghost" id="cart-pop-close">Keep shopping</button>
+  </div>
+</dialog>
 
 <!-- ================= FOOTER ================= -->
 <footer class="footer">
@@ -394,7 +422,7 @@
       </div>
       <div>
         <p class="mono">Shop</p>
-        <a href="#shop">Running poster</a><a href="#shop">Trail poster</a><a href="#shop">Cycling poster</a><a href="#shop">Triathlon poster</a><a href="#shop">Hybrid race poster</a>
+        <a href="#shop">Running poster</a><a href="#shop">Trail poster</a><a href="#shop">Triathlon poster</a><a href="#shop">Hybrid race poster</a>
       </div>
       <div>
         <p class="mono">Help</p>
@@ -408,7 +436,7 @@
     </div>
     <div class="footer-bottom">
       <p class="mono">© 2026 SPURWERK · Map data © OpenStreetMap contributors</p>
-      <p class="mono">Secure payment via Etsy</p>
+      <p class="mono">Secure checkout – card, PayPal, Apple Pay</p>
     </div>
   </div>
 </footer>
@@ -417,6 +445,7 @@
   <script src="vendor/gsap/gsap.min.js"></script>
   <script src="vendor/gsap/ScrollTrigger.min.js"></script>
   <script src="shop.js"></script>
+  <script src="motion.js"></script>
 <!-- 3D-Wand-Studio: Three.js liegt lokal in vendor/three (kein fremder Server) -->
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
 <script type="module" src="studio3d.js"></script>

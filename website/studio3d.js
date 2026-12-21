@@ -15,7 +15,17 @@ function webglOk() {
 
 // GSAP liegt lokal in vendor/gsap (wird in index.html vor diesem Skript geladen)
 const gsap = window.gsap;
-if (room && !calm && gsap && webglOk()) start();
+// Erst starten, wenn man in die Nähe scrollt: Das Hochfahren (Texturen, Licht, Shader) blockiert
+// den Browser kurz und würde sonst den Auftakt oben im Startbereich ruckeln lassen.
+// Darum: in einer ruhigen Pause nach dem Auftakt starten (ca. 5 s), spätestens beim Hinscrollen.
+if (room && !calm && gsap && webglOk()) {
+  let started = false;
+  const go = () => { if (started) return; started = true; near.disconnect(); start(); };
+  const near = new IntersectionObserver(([en]) => { if (en.isIntersecting) go(); }, { rootMargin: "800px 0px" });
+  near.observe(room);
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
+  addEventListener("load", () => setTimeout(() => idle(go, { timeout: 2000 }), 4500), { once: true });
+}
 
 function start() {
   /* ---------- Renderer, Szene, Kamera ---------- */
@@ -38,7 +48,7 @@ function start() {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; // weiche Spiegelungen in Glas und Messing
   scene.environmentIntensity = 0.18;
 
-  const camera = new THREE.PerspectiveCamera(30, 1, 1, 14); // near = 1 m: genaue Tiefe, Passepartout-Lagen flimmern nicht
+  const camera = new THREE.PerspectiveCamera(19, 1, 1, 14); // 19° = Tele: Poster und Rahmen groß im Bild // near = 1 m: genaue Tiefe, Passepartout-Lagen flimmern nicht
   const target = new THREE.Vector3(0, 0.98, 0);
 
   /* ---------- Texturen ---------- */
@@ -59,14 +69,16 @@ function start() {
     oak:    { size: 1.83, rot: Math.PI / 2 }, // Maserung im Foto senkrecht → drehen
     blackoak: { size: 1.0, rot: 0 },
     plaster: { size: 2.0, rot: 0 },
+    plasterGrey: { size: 2.0, rot: 0, nor: "putz" }, // gleiches Putz-Foto, grau eingefärbt; Relief vom normalen Putz
+    stone:  { size: 2.5, rot: 0 },   // Natursteinwand: Foto zeigt 2,5 × 2,5 m
     floor:  { size: 1.7, rot: 0 },
   };
-  const FILE = { walnut: "nussbaum", oak: "eiche", blackoak: "schwarzeiche", plaster: "putz", floor: "boden" };
+  const FILE = { walnut: "nussbaum", oak: "eiche", blackoak: "schwarzeiche", plaster: "putz", plasterGrey: "putzgrau", floor: "boden", stone: "stein" };
   // Foto-Material-Teile: Farbfoto + Relief, Wiederholung passend zur Fläche (Meter)
   function foto(key, wM, hM) {
     const f = FOTO[key], n = FILE[key];
     const rx = wM / f.size, ry = hM / f.size;
-    const map = tex(`img/textures/${n}_diff.jpg`, rx, ry), normalMap = tex(`img/textures/${n}_nor.jpg`, rx, ry, false);
+    const map = tex(`img/textures/${n}_diff.jpg`, rx, ry), normalMap = tex(`img/textures/${f.nor || n}_nor.jpg`, rx, ry, false);
     for (const t of [map, normalMap]) { t.rotation = f.rot; }
     return { map, normalMap };
   }
@@ -77,10 +89,10 @@ function start() {
   floor.rotation.x = -Math.PI / 2; floor.position.z = 2.3; floor.receiveShadow = true;
   scene.add(floor);
 
-  // Glatte Wand: dunkelgrau gestrichener Putz, nur ganz feines Relief
+  // Dunkle Putzwand (Anthrazit): echtes Putz-Foto, dunkel eingefärbt, damit das Poster davor leuchtet
   {
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.2),
-      new THREE.MeshStandardMaterial({ normalMap: foto("plaster", 8, 3.2).normalMap, normalScale: new THREE.Vector2(0.25, 0.25), color: 0x3c4552, roughness: 0.85 }));
+      new THREE.MeshStandardMaterial({ ...foto("plasterGrey", 8, 3.2), normalScale: new THREE.Vector2(0.8, 0.8), color: 0x4a4d51, roughness: 0.95 }));
     wall.position.set(0, 1.6, 0); wall.receiveShadow = true;
     scene.add(wall);
   }
@@ -213,7 +225,8 @@ function start() {
   const bulbGlow = new THREE.Mesh(new THREE.BoxGeometry(1, 0.004, 0.02), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
   bulbGlow.position.set(0, -0.018, 0.13);
   lamp.add(bar, arm, mount, bulbGlow);
-  scene.add(lamp);
+  // Leuchte über dem Bild: auf Wunsch weg (nur ihr Licht bleibt, siehe spot)
+  lamp.visible = false;
   const spot = new THREE.SpotLight(0xffd7a0, 0.75, 4, 0.75, 1, 1.2);
   spot.castShadow = false; // Schatten macht das Raumlicht – spart Rechenzeit
   scene.add(spot, spot.target);
@@ -265,7 +278,7 @@ function start() {
     spot.angle = Math.min(1.0, 0.5 + H * 0.6);
     // kleine Rahmen: Leuchte sitzt näher am Bild → Helligkeit an den Abstand anpassen
     const d = Math.hypot(ly - (FRAME_BOTTOM + H / 2), 0.16);
-    spot.intensity = 0.75 * Math.pow(d / 0.5, 1.2);
+    spot.intensity = 0.4 * Math.pow(d / 0.5, 1.2); // Bildleuchte: dezent
     built = { w: widthM, frame: frameKey, mat: withMat, H };
   }
 
@@ -289,7 +302,7 @@ function start() {
   // Sonne: warmes DirectionalLight von schräg links oben. Den Fensterkreuz-Schatten wirft eine echte
   // Fensteröffnung (Wand mit Loch + Sprossen). Ihr Material zeichnet nichts ins Bild (colorWrite: false),
   // die Schattenberechnung nutzt aber ein eigenes Material – darum wirft sie trotzdem Schatten.
-  const SUN = 7;
+  const SUN = 3.5; // Sonne durchs Fenster: bewusst gedämpft
   const SUN_AIM = new THREE.Vector3(0.1, 1.25, 0);                 // wohin die Sonne zielt (Wand, Bildmitte)
   const SUN_DIR = new THREE.Vector3(-0.62, 0.6, 0.5).normalize();   // Richtung zur Sonne
   const sun = new THREE.DirectionalLight(0xffd6a0, 0);
@@ -364,18 +377,11 @@ function start() {
   let state = null;
   const size = { w: null };          // aktuelle Posterbreite in Metern (GSAP animiert sie)
   let sizeTween = null;
+  // Neues Poster sofort zeigen: Live-Vorschau ändert sich bei jedem Tastendruck, darum kein Überblenden und kein Reflex
   function crossfade(t) {
-    if (!posterA.map) { posterA.map = t; posterA.needsUpdate = true; dirty = true; return; } // erstes Poster: Ablauf blendet es ein
-    gsap.killTweensOf(posterB);
-    posterB.map = t; posterB.needsUpdate = true; posterB.opacity = 0;
-    gsap.fromTo(fx, { sweep: -1.0 }, { sweep: 0, duration: 1.6, ease: "power2.out" }); // Lichtreflex huscht einmal übers Glas
-    gsap.to(posterB, {
-      opacity: 1, duration: 0.8, ease: "power2.inOut",
-      onComplete: () => { // neues Poster wird zum aktuellen
-        posterA.map?.dispose(); posterA.map = t; posterA.needsUpdate = true;
-        posterB.map = null; posterB.opacity = 0; posterB.needsUpdate = true;
-      },
-    });
+    const old = posterA.map;
+    posterA.map = t; posterA.needsUpdate = true; dirty = true;
+    if (old && old !== t) old.dispose();
   }
   function apply(s) {
     const prev = state;
@@ -448,23 +454,34 @@ function start() {
     // Ablauf starten, sobald das erste Poster geladen ist (GSAP-Werte in die Szene übertragen)
     if (!introStarted && posterA.map) { introStarted = true; intro.play(); }
     sun.intensity = SUN * fx.sun;
-    dust.material.opacity = 0.55 * fx.sun;
+    dust.material.opacity = 0.35 * fx.sun;
     const dpos = dust.geometry.attributes.position; // Staub schwebt langsam
     for (let i = 0; i < dpos.count; i++) dpos.setY(i, dpos.getY(i) + Math.sin(t * 0.4 + i) * 0.00004);
     dpos.needsUpdate = true;
-    frameGroup.visible = lamp.visible = fx.frame > 0.001;
+    frameGroup.visible = fx.frame > 0.001;
     frameGroup.position.z = wallZ + 0.004 + (1 - fx.frame) * 0.08;   // Rahmen gleitet an die Wand
     glassMat.envMapRotation.y = fx.glint + fx.sweep + yaw * 0.4;     // Lichtreflex wandert übers Glas
     // Kamera schaut auf das Bild; Abstand passt sich der Größe an
     const H = built.H || 0.5;
-    target.set(0, FRAME_BOTTOM + H * 0.5, 0);
-    // nah heran: Rahmen füllt gut die Hälfte der Bildhöhe (mindestens 1,6 m Abstand, sonst schneidet die Kamera Möbel ab)
-    const dist = Math.max(1.6, H * 3.3);
+    target.set(0, FRAME_BOTTOM + H * 0.5 + 0.05, 0); // etwas höher: Leuchte über dem Rahmen bleibt im Bild
+    // nah heran: Rahmen füllt gut zwei Drittel der Bildhöhe (mindestens 1,6 m Abstand wegen der Kamera-Nahgrenze)
+    const dist = Math.max(1.6, H * 4.4);
     camera.position.set(Math.sin(yaw) * dist, target.y + 0.12 + Math.sin(pitch) * dist, Math.cos(yaw) * dist);
     camera.lookAt(target);
     renderer.render(scene, camera);
     dirty = false;
   });
+
+  // Vorwärmen: Sobald alle Bilder geladen sind, Shader übersetzen und einmal unsichtbar zeichnen.
+  // So muss die Grafikkarte das nicht erst beim Hinscrollen tun (sonst kurzer Hänger).
+  const idleW = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  const warm = () => idleW(() => {
+    const draw = () => { try { renderer.render(scene, camera); } catch {} };
+    renderer.compileAsync ? renderer.compileAsync(scene, camera).then(draw, draw) : draw();
+  }, { timeout: 3000 });
+  const prevOnLoad = THREE.DefaultLoadingManager.onLoad;
+  THREE.DefaultLoadingManager.onLoad = () => { prevOnLoad?.(); warm(); };
+  warm();
 
   room.classList.add("has-3d");
   const hint = document.querySelector(".config-hint");
