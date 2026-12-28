@@ -65,6 +65,7 @@ const studio = (function () {
     document.getElementById("cfg-price").textContent = "€" + (+s.size.dataset.price + +s.sport.dataset.extra);
     document.getElementById("room-size").textContent = s.size.dataset.label;
     frame.style.setProperty("--w", s.size.dataset.w);
+    room.dataset.w = s.size.dataset.w; // flache Ansicht: Zoom je Größe (style.css)
     const sport = s.sport.dataset.key;
     // Live-Vorschau aus dem Konfigurator (upload.js) hat Vorrang vor dem Beispielbild
     const poster = window.spurCustom?.poster(sport) || fotoSrc(sport);

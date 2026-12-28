@@ -1003,6 +1003,9 @@ details.howto .howto-end { margin-top: 10px; font-size: 13px; color: var(--muted
 /* Flache Ansicht (ohne 3D, z. B. im Shop): sieht aus wie das 3D-Bild. Nur Betonwand und Rahmen,
    keine Möbel, Poster groß in der Mitte (Raum 80 cm breit statt 150 cm) */
 .room:not(.has-3d) { --cm: calc(100cqw / 80); background: #8f9296; }
+/* Zoom je Größe: Poster groß, A2 passt trotzdem noch in den Raum (A4 < A3 < A2 bleibt sichtbar) */
+.room:not(.has-3d)[data-w="21"] { --cm: calc(100cqw / 60); }
+.room:not(.has-3d)[data-w="30"] { --cm: calc(100cqw / 70); }
 .room:not(.has-3d) :is(.sideboard, .plant, .books, .floor) { display: none; }
 .room:not(.has-3d) .room-frame { top: 50%; bottom: auto; translate: calc(-50% + var(--mx) * -6px) calc(-50% + var(--my) * -4px);
   box-shadow: calc(1.4 * var(--cm)) calc(2 * var(--cm)) calc(3 * var(--cm)) rgba(0,0,0,.45); }
