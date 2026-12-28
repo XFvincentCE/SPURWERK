@@ -48,7 +48,7 @@ addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
 /* ---------- Wand-Studio ---------- */
 // Beispielbild je Disziplin, solange upload.js noch kein eigenes Poster gezeichnet hat
-const FOTO = { marathon: "marathon", half: "halbmarathon", trail: "trail", tri: "triathlon", hybrid: "hybrid" };
+const FOTO = { marathon: "marathon", half: "halbmarathon", trail: "trail", bike: "cycling", tri: "triathlon", hybrid: "hybrid" };
 const fotoSrc = (sport) => `img/fotoserie/${FOTO[sport] || "marathon"}.jpg`;
 const studio = (function () {
   const room = document.getElementById("room");
@@ -92,9 +92,9 @@ const studio = (function () {
     });
   });
 
-  // Von außen setzen (Klick auf die Galeriewand). Alte Schlüssel (run, bike) auf die neuen Disziplinen umbiegen
+  // Von außen setzen (Klick auf die Galeriewand). alter Schlüssel run → marathon
   return function set(sport) {
-    const key = { run: "marathon", bike: "tri" }[sport] || sport;
+    const key = { run: "marathon" }[sport] || sport;
     const group = document.querySelector('[data-group="sport"]');
     const btn = group.querySelector(`[data-key="${key}"]`);
     if (btn) pick(group, btn);

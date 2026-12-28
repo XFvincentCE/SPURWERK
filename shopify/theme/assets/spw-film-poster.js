@@ -9,6 +9,7 @@ export const DISCIPLINES = {
   marathon: { label: "Marathon", race: "MARATHON", demo: "run", example: { dist: "42.2KM", time: "3:28:15", pace: "4:56/km" } },
   half:     { label: "Half marathon", race: "HALF MARATHON", demo: "run", example: { dist: "21.1KM", time: "1:39:42", pace: "4:43/km" } },
   trail:    { label: "Trail", race: "ULTRA TRAIL", demo: "trail", example: { dist: "42.0KM", time: "5:12:40", pace: "7:05/km" } },
+  bike:     { label: "Cycling", race: "CYCLING", demo: "bike", speed: true, example: { dist: "112KM", time: "3:41:20", pace: "30.4 km/h" } },
   tri:      { label: "Triathlon", race: "TRIATHLON", demo: "bike", example: { dist: "226KM", time: "10:48:02", pace: "" } },
   hybrid:   { label: "Hybrid race", race: "HYBRID RACE", demo: "run", bars: true, example: { dist: "8X1KM", time: "1:12:40", pace: "" } },
 };
@@ -28,7 +29,7 @@ export function stats(disc, act) {
   return {
     dist: (km >= 100 ? km.toFixed(0) : km.toFixed(1)) + "KM",
     time: act.duration ? hms(act.duration) : "",
-    pace: act.duration && !d.bars ? pace(act.duration, act.total) : "",
+    pace: !act.duration || d.bars ? "" : d.speed ? (km / (act.duration / 3600)).toFixed(1) + " km/h" : pace(act.duration, act.total), // Rad: Tempo in km/h
     gain: act.hasEle ? Math.round(act.gain) + "M" : "",
   };
 }
@@ -143,14 +144,14 @@ function layout(im) {
 function photo(g, im) {
   const src = layout(im);
   if (typeof g.filter === "string") {
-    g.save(); g.filter = "grayscale(1) contrast(1.12) brightness(0.72)";
+    g.save(); g.filter = "grayscale(1) contrast(0.8) brightness(0.84)"; // verwaschenes Schwarz-Weiß: flacher Kontrast, angehobene Schatten
     g.drawImage(src, 0, 0); g.restore();
     return;
   }
   g.drawImage(src, 0, 0);
   const d = g.getImageData(0, 0, W, H), a = d.data;
   for (let i = 0; i < a.length; i += 4) {
-    const v = Math.min(255, Math.max(0, ((0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]) - 128) * 1.12 * 0.72 + 128 * 0.72));
+    const v = Math.min(255, Math.max(0, ((0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]) - 128) * 0.8 * 0.84 + 128 * 0.84));
     a[i] = a[i + 1] = a[i + 2] = v;
   }
   g.putImageData(d, 0, 0);
@@ -296,7 +297,7 @@ export async function drawPoster(cfg) {
 
   spaced(g, "Race: " + (t.race || "Your race " + d.race), W / 2, 1118, 30, 7, ink, 600);
   spaced(g, `Participant: ${t.name || "Your name"} | Bib: ${t.bib || "0000"}`, W / 2, 1162, 26, 6, ink);
-  const line = [`Distance: ${st.dist}`, st.time && `Time: ${st.time}`, st.pace && `Pace: ${st.pace}`].filter(Boolean).join(" | ");
+  const line = [`Distance: ${st.dist}`, st.time && `Time: ${st.time}`, st.pace && `${d.speed ? "Speed" : "Pace"}: ${st.pace}`].filter(Boolean).join(" | ");
   spaced(g, line, W / 2, 1202, 23, 5, ink);
 
   // Wortmarke

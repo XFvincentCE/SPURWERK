@@ -149,7 +149,7 @@ function init() {
   /* ---------- In den Warenkorb (nur im Shopify-Shop) ---------- */
   // Produkt je Disziplin; die Variante ist die Größe (Option „Size“: „A4 (21 × 30 cm)“ …).
   // GPX-Datei und Foto bleiben im Browser – der Kunde schickt sie nach dem Kauf per Antwort-Mail.
-  const HANDLE = { marathon: "film-poster-marathon", half: "film-poster-halbmarathon", trail: "film-poster-trail",
+  const HANDLE = { marathon: "film-poster-marathon", half: "film-poster-halbmarathon", trail: "film-poster-trail", bike: "film-poster-cycling",
     tri: "film-poster-triathlon", hybrid: "film-poster-hybrid" };
   const pop = $("cart-pop");
   $("cart-pop-close")?.addEventListener("click", () => pop.close());

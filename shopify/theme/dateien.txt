@@ -1,4 +1,5 @@
 img--finish.jpg
+img--fotoserie--cycling.jpg
 img--fotoserie--halbmarathon.jpg
 img--fotoserie--hybrid.jpg
 img--fotoserie--marathon.jpg
