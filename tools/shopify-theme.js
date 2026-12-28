@@ -12,6 +12,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEB = path.join(ROOT, "website");
 const OUT = path.join(ROOT, "shopify", "theme");
+// 3D-Wand-Studio im Shop: vorerst aus (Shop hing beim Ansehen, 28.12.2026). Auf true = 3D wieder an.
+const SHOP_3D = false;
 const FILES = "https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-";
 // Versionsnummer aus dem Dateiinhalt: Shopifys CDN liefert sonst nach dem Ersetzen noch lange das alte Bild
 const ver = (p) => { const f = path.join(WEB, p); return fs.existsSync(f) ? crypto.createHash("md5").update(fs.readFileSync(f)).digest("hex").slice(0, 8) : ""; };
@@ -82,9 +84,9 @@ ${body}
 <script src="${file("vendor/gsap/ScrollTrigger.min.js")}"></script>
 <script src="{{ 'spw-shop.js' | asset_url }}"></script>
 <script src="{{ 'spw-motion.js' | asset_url }}"></script>
-<!-- 3D-Wand-Studio: sagt dem Browser, wo Three.js in den Shopify-Dateien liegt (fehlte → nur flache Ansicht) -->
+${SHOP_3D ? `<!-- 3D-Wand-Studio: sagt dem Browser, wo Three.js in den Shopify-Dateien liegt (fehlte → nur flache Ansicht) -->
 <script type="importmap">${JSON.stringify({ imports: Object.fromEntries(["three.module.js", "addons/environments/RoomEnvironment.js", "addons/loaders/HDRLoader.js", "addons/utils/BufferGeometryUtils.js"].map((f) => [f === "three.module.js" ? "three" : "three/" + f, file("vendor/three/" + f)])) })}</script>
-<script type="module" src="{{ 'spw-studio3d.js' | asset_url }}"></script>
+` : ""}<script type="module" src="{{ 'spw-studio3d.js' | asset_url }}"></script>
 <script type="module" src="{{ 'spw-upload.js' | asset_url }}"></script>
 ${html.includes('src="strava.js"') ? `<script type="module" src="{{ 'spw-strava.js' | asset_url }}"></script>\n` : ""}{% schema %}
 { "name": "SPURWERK Website", "settings": [], "presets": [{ "name": "SPURWERK Website" }] }
