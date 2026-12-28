@@ -1058,3 +1058,5 @@ details.howto .howto-end { margin-top: 10px; font-size: 13px; color: var(--muted
 fieldset.is-missing { outline: 2px solid rgba(179,38,30,.5); outline-offset: 6px; border-radius: 10px; }
 .cart-pop-img { display: block; width: 120px; height: auto; margin: 0 0 16px; border-radius: 2px; box-shadow: 0 10px 24px -10px rgba(10,12,16,.45); }
 .cart-pop-img[hidden] { display: none; }
+.howto-steps a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.howto-steps a:hover { text-decoration-thickness: 2.5px; }
