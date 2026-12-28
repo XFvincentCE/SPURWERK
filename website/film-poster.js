@@ -13,7 +13,7 @@ export const DISCIPLINES = {
   trail:    { label: "Trail", race: "ULTRA TRAIL", demo: "trail", example: { dist: "42.0KM", time: "5:12:40", pace: "7:05/km" } },
   bike:     { label: "Cycling", race: "CYCLING", demo: "bike", speed: true, example: { dist: "112KM", time: "3:41:20", pace: "30.4 km/h" } },
   tri:      { label: "Triathlon", race: "TRIATHLON", demo: "bike", example: { dist: "226KM", time: "10:48:02", pace: "" } },
-  hybrid:   { label: "Hybrid race", race: "HYBRID RACE", demo: "run", bars: true, example: { dist: "8X1KM", time: "1:12:40", pace: "" } },
+  hybrid:   { label: "HYROX", race: "HYROX", demo: "run", bars: true, example: { dist: "8X1KM", time: "1:12:40", pace: "" } },
   // Eigenes Design: keine feste Disziplin. Titel schreibt der Kunde; Pace oder Speed wird aus der Datei gewählt
   custom:   { label: "Custom", race: "", demo: "run", auto: true, example: { dist: "10.0KM", time: "48:30", pace: "4:51/km" } },
 };
