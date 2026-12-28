@@ -89,6 +89,9 @@ function init() {
   function use(a, info) {
     st.act = a; fileName = info.label; source = info.source;
     if (a.start) setText("date", a.start.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }));
+    // Strava sagt die Sportart (Trail, Rad): passende Disziplin wählen. Triathlon/Hybrid bleiben, wenn schon gewählt.
+    if (["trail", "bike"].includes(info.sport) && !["tri", "hybrid", info.sport].includes(disc()))
+      document.querySelector(`[data-group="sport"] [data-key="${info.sport}"]`)?.click();
     const d = disc();
     if (["marathon", "half"].includes(d)) {
       const want = guess(a.total / 1000);

@@ -1,5 +1,5 @@
-# Netlify hostet nur die kleine Strava-Login-Funktion (netlify/functions/), nicht die Website.
-# Die Website selbst läuft auf Shopify.
+# Netlify: Test-Version der Website (fürs Handy) plus die kleine Strava-Login-Funktion (netlify/functions/).
+# Der echte Shop läuft auf Shopify. tools/netlify-site.mjs kopiert nur website/ und js/ – nie orders/.
 [build]
   publish = "netlify/public"
-  command = ""
+  command = "node tools/netlify-site.mjs"

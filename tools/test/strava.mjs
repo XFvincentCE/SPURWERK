@@ -47,7 +47,7 @@ export default async function run(page) {
   await page.waitForFunction(() => (document.getElementById("cfg-img").dataset.want || "").startsWith("data:image/jpeg"), null, { timeout: 30000 });
   ok((await page.textContent("#cfg-sport-name")) === "Trail", "Sportart nicht auf Trail");
   ok((await page.textContent("#up-name")) === "Albtrauf Trail", "Name fehlt");
-  ok((await page.inputValue('[data-up="title"]')) === "Albtrauf Trail", "Titel fehlt");
+  // Rennname trägt der Kunde selbst ein (wird seit dem neuen Wand-Studio nicht mehr vorausgefüllt)
   await page.locator("#studio").scrollIntoViewIfNeeded();
   await page.waitForTimeout(2500);
   await page.screenshot({ path: path.join(SHOTS, "strava-list.png") });

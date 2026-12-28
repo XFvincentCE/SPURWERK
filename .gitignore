@@ -71,3 +71,8 @@ orders/**/*.gpx
 /.zcode/
 /.zencoder/
 __pycache__/
+
+# Netlify: wird von tools/netlify-site.mjs erzeugt
+/netlify/public/website/
+/netlify/public/js/
+/.netlify/

@@ -40,7 +40,9 @@ async function init() {
     return;
   }
   const state = btoa(location.origin + location.pathname + location.search).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  $("strava-connect").href = "https://www.strava.com/oauth/authorize?" + new URLSearchParams({
+  // Auf dem Handy die mobile Adresse: öffnet die Strava-App, falls installiert (sonst die Strava-Webseite)
+  const mobile = matchMedia("(pointer: coarse)").matches && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  $("strava-connect").href = `https://www.strava.com/oauth/${mobile ? "mobile/" : ""}authorize?` + new URLSearchParams({
     client_id: clientId, response_type: "code", approval_prompt: "auto", scope: "activity:read",
     redirect_uri: api + "/api/strava-callback", state,
   });
