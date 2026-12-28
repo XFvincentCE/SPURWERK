@@ -22,3 +22,7 @@ vendor--fonts--GeistMono.woff2
 vendor--fonts--Inter.woff2
 vendor--gsap--ScrollTrigger.min.js
 vendor--gsap--gsap.min.js
+vendor--three--addons--environments--RoomEnvironment.js
+vendor--three--addons--loaders--HDRLoader.js
+vendor--three--addons--utils--BufferGeometryUtils.js
+vendor--three--three.module.js

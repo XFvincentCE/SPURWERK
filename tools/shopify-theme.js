@@ -82,6 +82,8 @@ ${body}
 <script src="${file("vendor/gsap/ScrollTrigger.min.js")}"></script>
 <script src="{{ 'spw-shop.js' | asset_url }}"></script>
 <script src="{{ 'spw-motion.js' | asset_url }}"></script>
+<!-- 3D-Wand-Studio: sagt dem Browser, wo Three.js in den Shopify-Dateien liegt (fehlte → nur flache Ansicht) -->
+<script type="importmap">${JSON.stringify({ imports: Object.fromEntries(["three.module.js", "addons/environments/RoomEnvironment.js", "addons/loaders/HDRLoader.js", "addons/utils/BufferGeometryUtils.js"].map((f) => [f === "three.module.js" ? "three" : "three/" + f, file("vendor/three/" + f)])) })}</script>
 <script type="module" src="{{ 'spw-studio3d.js' | asset_url }}"></script>
 <script type="module" src="{{ 'spw-upload.js' | asset_url }}"></script>
 <script type="module" src="{{ 'spw-strava.js' | asset_url }}"></script>
