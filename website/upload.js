@@ -72,7 +72,7 @@ function init() {
   let autoRace = true;
   const raceEl = document.querySelector('[data-t="race"]');
   raceEl.addEventListener("input", () => { autoRace = !raceEl.value.trim(); });
-  const syncRace = () => { if (autoRace) raceEl.placeholder = "YOUR RACE " + DISCIPLINES[disc()].race; };
+  const syncRace = () => { if (autoRace) raceEl.placeholder = ("YOUR RACE " + DISCIPLINES[disc()].race).trim(); };
 
   /* ---------- Aktivitätsdatei ---------- */
   async function load(file, from = "Activity file") {
@@ -153,7 +153,7 @@ function init() {
   // Produkt je Disziplin; die Variante ist die Größe (Option „Size“: „A4 (21 × 30 cm)“ …).
   // GPX-Datei und Foto bleiben im Browser – der Kunde schickt sie nach dem Kauf per Antwort-Mail.
   const HANDLE = { marathon: "film-poster-marathon", half: "film-poster-halbmarathon", trail: "film-poster-trail", bike: "film-poster-cycling",
-    tri: "film-poster-triathlon", hybrid: "film-poster-hybrid" };
+    tri: "film-poster-triathlon", hybrid: "film-poster-hybrid", custom: "film-poster-custom" };
   const pop = $("cart-pop");
   $("cart-pop-close")?.addEventListener("click", () => pop.close());
   pop?.addEventListener("click", (e) => { if (e.target === pop) pop.close(); }); // Klick daneben schließt

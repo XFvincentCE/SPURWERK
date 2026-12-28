@@ -48,7 +48,7 @@ addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
 /* ---------- Wand-Studio ---------- */
 // Beispielbild je Disziplin, solange upload.js noch kein eigenes Poster gezeichnet hat
-const FOTO = { marathon: "marathon", half: "halbmarathon", trail: "trail", bike: "cycling", tri: "triathlon", hybrid: "hybrid" };
+const FOTO = { marathon: "marathon", half: "halbmarathon", trail: "trail", bike: "cycling", tri: "triathlon", hybrid: "hybrid", custom: "custom" };
 const fotoSrc = (sport) => window.spw(`img/fotoserie/${FOTO[sport] || "marathon"}.jpg`);
 const studio = (function () {
   const room = document.getElementById("room");

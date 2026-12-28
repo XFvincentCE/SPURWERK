@@ -14,7 +14,13 @@ export const DISCIPLINES = {
   bike:     { label: "Cycling", race: "CYCLING", demo: "bike", speed: true, example: { dist: "112KM", time: "3:41:20", pace: "30.4 km/h" } },
   tri:      { label: "Triathlon", race: "TRIATHLON", demo: "bike", example: { dist: "226KM", time: "10:48:02", pace: "" } },
   hybrid:   { label: "Hybrid race", race: "HYBRID RACE", demo: "run", bars: true, example: { dist: "8X1KM", time: "1:12:40", pace: "" } },
+  // Eigenes Design: keine feste Disziplin. Titel schreibt der Kunde; Pace oder Speed wird aus der Datei gewählt
+  custom:   { label: "Custom", race: "", demo: "run", auto: true, example: { dist: "10.0KM", time: "48:30", pace: "4:51/km" } },
 };
+
+/* Rad-Tempo in km/h statt Pace? Fest bei Cycling, bei „Custom“ ab 14 km/h Schnitt (schneller läuft kaum jemand) */
+const isFast = (disc, act) => { const d = DISCIPLINES[disc];
+  return !!(d.speed || (d.auto && act && act.duration && act.total / 1000 / (act.duration / 3600) >= 14)); };
 
 /* ---------- Zahlen formatieren ---------- */
 const hms = (s) => {
@@ -28,10 +34,11 @@ export function stats(disc, act) {
   const d = DISCIPLINES[disc];
   if (!act) return d.example;
   const km = act.total / 1000;
+  const fast = isFast(disc, act);
   return {
     dist: (km >= 100 ? km.toFixed(0) : km.toFixed(1)) + "KM",
     time: act.duration ? hms(act.duration) : "",
-    pace: !act.duration || d.bars ? "" : d.speed ? (km / (act.duration / 3600)).toFixed(1) + " km/h" : pace(act.duration, act.total), // Rad: Tempo in km/h
+    pace: !act.duration || d.bars ? "" : fast ? (km / (act.duration / 3600)).toFixed(1) + " km/h" : pace(act.duration, act.total), // Rad: Tempo in km/h
     gain: act.hasEle ? Math.round(act.gain) + "M" : "",
   };
 }
@@ -315,9 +322,9 @@ export async function drawPoster(cfg) {
   spaced(g, t.place || "Your city, your country", W / 2, y2, ts, tt, ink);
   if (t.date) spaced(g, t.date, W / 2, y3, ts - 3, tt - 1, ink);
 
-  spaced(g, "Race: " + (t.race || "Your race " + d.race), W / 2, F.race[0], F.race[1], F.race[2], ink, 600);
+  spaced(g, "Race: " + (t.race || ("Your race " + d.race).trim()), W / 2, F.race[0], F.race[1], F.race[2], ink, 600);
   spaced(g, `Participant: ${t.name || "Your name"} | Bib: ${t.bib || "0000"}`, W / 2, F.who[0], F.who[1], F.who[2], ink);
-  const line = [`Distance: ${st.dist}`, st.time && `Time: ${st.time}`, st.pace && `${d.speed ? "Speed" : "Pace"}: ${st.pace}`].filter(Boolean).join(" | ");
+  const line = [`Distance: ${st.dist}`, st.time && `Time: ${st.time}`, st.pace && `${isFast(cfg.disc, cfg.act) ? "Speed" : "Pace"}: ${st.pace}`].filter(Boolean).join(" | ");
   spaced(g, line, W / 2, F.stat[0], F.stat[1], F.stat[2], ink);
 
   // Wortmarke
