@@ -90,6 +90,6 @@ for (const f of fs.readdirSync(OUT, { recursive: true })) {
   if (fs.statSync(p).isFile()) for (const m of fs.readFileSync(p, "utf8").matchAll(/files\/spw-([\w.-]+)/g)) needed.add(m[1]);
 }
 // Foto-Serie lädt shop.js je Disziplin (Adresse wird erst im Browser zusammengesetzt)
-for (const n of ["marathon", "halbmarathon", "trail", "triathlon", "hybrid"]) needed.add(`img--fotoserie--${n}.jpg`);
+for (const n of ["marathon", "halbmarathon", "trail", "triathlon", "hybrid", "cycling", "custom"]) needed.add(`img--fotoserie--${n}.jpg`);
 write("dateien.txt", [...needed].sort().join("\n") + "\n");
 console.log(`Fertig: ${OUT}\nShopify-Dateien nötig: ${needed.size} (Liste in shopify/theme/dateien.txt)`);
