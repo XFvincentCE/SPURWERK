@@ -112,6 +112,8 @@ document.querySelectorAll(".gallery-wall .pframe").forEach((f) => {
   f.addEventListener("click", () => {
     if (studio) studio(f.dataset.sport);
     document.getElementById("studio").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+    // Poster ist noch ein Beispiel: Hinweis „bitte ausfüllen“ aufleuchten lassen (upload.js)
+    setTimeout(() => window.spurHint?.(), calm ? 0 : 700);
   });
 });
 

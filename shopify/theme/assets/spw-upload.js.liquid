@@ -62,12 +62,56 @@ function init() {
     $("up-name").textContent = mine ? fileName : "Example";
     $("up-remove").hidden = !mine;
     box.classList.toggle("has-route", mine);
+    hint();
+  }
+
+  /* ---------- Hinweis „noch ein Beispiel“ und Prüfung vor dem Warenkorb ---------- */
+  // Fehlt etwas, sagt der erste Klick auf „Add to cart“, was fehlt; der zweite legt trotzdem in den Warenkorb
+  // (Datei und Foto kann der Kunde auch nach dem Kauf per Mail schicken).
+  const missing = () => [
+    !st.act && ["activity file", box],
+    !st.text.race && ["race name", document.querySelector('[data-t="race"]')],
+    !st.text.name && ["your name", document.querySelector('[data-t="name"]')],
+  ].filter(Boolean);
+  let warned = false;
+  function hint() {
+    const h = $("fill-hint");
+    if (h) h.hidden = !!(st.act || st.text.race || st.text.name || st.photo);
+    if (warned) { warned = false; $("cfg-buy").textContent = "Add to cart"; note(""); }
+    document.querySelectorAll(".is-missing").forEach((el) => el.classList.remove("is-missing"));
+  }
+  // Aufruf aus der Übersicht (shop.js): Hinweis kurz aufleuchten lassen
+  window.spurHint = () => {
+    const h = $("fill-hint");
+    if (!h || h.hidden) return;
+    h.classList.remove("is-flash"); void h.offsetWidth; h.classList.add("is-flash");
+  };
+
+  // Kleines Vorschaubild fürs Warenkorb-Fenster und die Warenkorb-Seite. Bleibt im Browser (localStorage).
+  async function smallPic() {
+    if (!pic) return "";
+    const im = new Image(); im.src = pic; await im.decode();
+    const w = 400, c = document.createElement("canvas");
+    c.width = w; c.height = Math.round(im.naturalHeight * w / im.naturalWidth);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.8);
+  }
+  function keepPreview(url) {
+    if (!url) return "";
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    try {
+      // höchstens 8 Vorschaubilder behalten, älteste zuerst löschen
+      const keys = Object.keys(localStorage).filter((k) => k.startsWith("spw-preview:")).sort();
+      while (keys.length >= 8) localStorage.removeItem(keys.shift());
+      localStorage.setItem("spw-preview:" + id, url);
+      return id;
+    } catch { return ""; }
   }
 
   /* ---------- Texte: vorausgefüllt mit Platzhaltern, Kunde kann alles ändern ---------- */
   const fields = document.querySelectorAll("[data-t]");
   const setText = (k, v) => { const el = document.querySelector(`[data-t="${k}"]`); el.value = v; st.text[k] = v; };
-  fields.forEach((el) => el.addEventListener("input", () => { st.text[el.dataset.t] = el.value.trim(); redraw(150); }));
+  fields.forEach((el) => el.addEventListener("input", () => { st.text[el.dataset.t] = el.value.trim(); hint(); redraw(150); }));
   // Rennname folgt der Disziplin, solange der Kunde ihn nicht selbst geändert hat
   let autoRace = true;
   const raceEl = document.querySelector('[data-t="race"]');
@@ -122,7 +166,7 @@ function init() {
     photoUrl = url; st.photo = im;
     $("ph-name").textContent = file.name.length > 24 ? file.name.slice(0, 22) + "…" : file.name;
     $("ph-remove").hidden = false; $("ph-surface").hidden = true;
-    redraw();
+    hint(); redraw();
   }
   const phDrop = $("ph-drop"), phInput = $("ph-file");
   phInput.addEventListener("change", () => { if (phInput.files[0]) setPhoto(phInput.files[0]); phInput.value = ""; });
@@ -133,7 +177,7 @@ function init() {
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     photoUrl = null; st.photo = null;
     $("ph-name").textContent = "Optional"; $("ph-remove").hidden = true; $("ph-surface").hidden = false;
-    redraw();
+    hint(); redraw();
   });
   $("ph-surface").addEventListener("click", (e) => {
     const b = e.target.closest("[data-surface]");
@@ -160,9 +204,20 @@ function init() {
 
   $("cfg-buy")?.addEventListener("click", async (e) => {
     e.preventDefault();
-    if (!window.Shopify) { console.info("SPURWERK: Shopify nicht gefunden – „Add to cart“ funktioniert nur im Shop."); return; }
     const s = window.studioState || {}, buy = e.currentTarget, handle = HANDLE[s.sport];
     if (buy.classList.contains("is-busy")) return;
+    // Erster Klick mit fehlenden Angaben: sagen, was fehlt, Felder markieren, nichts in den Warenkorb
+    const miss = missing();
+    if (miss.length && !warned) {
+      warned = true;
+      miss.forEach(([, el]) => el?.classList.add("is-missing"));
+      note(`Your poster is still missing: ${miss.map(([n]) => n).join(", ")}. Fill it in above, or tap again to add it anyway and send the details after checkout.`);
+      buy.textContent = "Add to cart anyway";
+      miss[0][1]?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (miss[0][1]?.matches?.("input")) miss[0][1].focus({ preventScroll: true });
+      return;
+    }
+    if (!window.Shopify) { console.info("SPURWERK: Shopify nicht gefunden – „Add to cart“ funktioniert nur im Shop."); return; }
     note(""); buy.classList.add("is-busy");
     try {
       const res = await fetch(`/products/${handle}.js`);
@@ -180,11 +235,18 @@ function init() {
         Photo: st.photo ? "Send by email after checkout" : "",
       };
       for (const k of Object.keys(properties)) if (!properties[k]) delete properties[k];
+      // Vorschaubild: nur eine Nummer geht in den Warenkorb („_“ = für Kunden unsichtbar), das Bild bleibt im Browser
+      const small = await smallPic().catch(() => "");
+      const previewId = keepPreview(small);
+      if (previewId) properties._preview = previewId;
       const r = await fetch("/cart/add.js", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ items: [{ id: variant.id, quantity: 1, properties }] }) });
       if (!r.ok) throw new Error("cart");
       window.spurCart?.refresh();
       $("cart-pop-item").textContent = `${product.title} · ${variant.title}`;
+      const popImg = $("cart-pop-img");
+      if (popImg) { popImg.hidden = !small; if (small) popImg.src = small; }
+      warned = false; buy.textContent = "Add to cart";
       pop.showModal();
     } catch { note("Adding to the cart did not work. Please try again."); }
     finally { buy.classList.remove("is-busy"); }

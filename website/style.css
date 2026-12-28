@@ -1034,3 +1034,14 @@ details.howto .howto-end { margin-top: 10px; font-size: 13px; color: var(--muted
 .howto-steps { margin: 14px 0 0; padding-left: 22px; display: grid; gap: 8px; font-size: 14px; line-height: 1.45; color: var(--ink); }
 .howto-steps b { font-weight: 600; }
 .howto-box .howto-end { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+
+/* ---------- Hinweis „noch ein Beispiel“ und fehlende Angaben (upload.js) ---------- */
+.fill-hint { margin: 4px 0 18px; padding: 12px 14px; border-radius: 10px; border-left: 3px solid var(--ink); background: rgba(10,12,16,.05); font-size: 14px; line-height: 1.45; }
+.fill-hint[hidden] { display: none; }
+.fill-hint.is-flash { animation: fill-flash 1.2s ease-out 2; }
+@keyframes fill-flash { 0%, 100% { background: rgba(10,12,16,.05); } 40% { background: rgba(255,196,0,.35); } }
+@media (prefers-reduced-motion: reduce) { .fill-hint.is-flash { animation: none; } }
+.is-missing input, input.is-missing { border-color: #b3261e !important; box-shadow: 0 0 0 3px rgba(179,38,30,.15); }
+fieldset.is-missing { outline: 2px solid rgba(179,38,30,.5); outline-offset: 6px; border-radius: 10px; }
+.cart-pop-img { display: block; width: 120px; height: auto; margin: 0 0 16px; border-radius: 2px; box-shadow: 0 10px 24px -10px rgba(10,12,16,.45); }
+.cart-pop-img[hidden] { display: none; }
