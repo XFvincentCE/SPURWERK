@@ -49,7 +49,7 @@ function grain(g) {
 /* ---------- Farben je Fläche: Waldgrün der Website (#182E26, #8DB5A3) ---------- */
 const MINT = "141,181,163";
 const LOOK = {
-  photo:   { ink: "#F4F3EE", glow: "#F4F3EE", textGlow: 8 },
+  photo:   { ink: "#F4F3EE", glow: "#F4F3EE", textGlow: 4 },
   dark:    { ink: "#F4F5F2", glow: `rgb(${MINT})`, textGlow: 8, bg: ["#22392F", "#0E1C17", "#050A08"] },
   pattern: { ink: "#F4F5F2", glow: `rgb(${MINT})`, textGlow: 8, bg: ["#1D3329", "#0C1813", "#050A08"] },
   light:   { ink: "#0E1C17", glow: "rgba(24,46,38,.55)", textGlow: 0, bg: ["#FFFFFF", "#F4F5F2", "#E3E7E3"], route: "#182E26" },
@@ -144,14 +144,14 @@ function layout(im) {
 function photo(g, im) {
   const src = layout(im);
   if (typeof g.filter === "string") {
-    g.save(); g.filter = "grayscale(1) contrast(0.8) brightness(0.84)"; // verwaschenes Schwarz-Weiß: flacher Kontrast, angehobene Schatten
+    g.save(); g.filter = "grayscale(1) contrast(1.15) brightness(0.88)"; // Schwarz-Weiß wie das Triathlon-Poster: kräftiger Kontrast, tiefe Schatten
     g.drawImage(src, 0, 0); g.restore();
     return;
   }
   g.drawImage(src, 0, 0);
   const d = g.getImageData(0, 0, W, H), a = d.data;
   for (let i = 0; i < a.length; i += 4) {
-    const v = Math.min(255, Math.max(0, ((0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]) - 128) * 0.8 * 0.84 + 128 * 0.84));
+    const v = Math.min(255, Math.max(0, ((0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]) - 128) * 1.15 * 0.88 + 128 * 0.88));
     a[i] = a[i + 1] = a[i + 2] = v;
   }
   g.putImageData(d, 0, 0);
@@ -199,10 +199,18 @@ function background(g, cfg, look, path, mark) {
   const v = g.createRadialGradient(W / 2, H * 0.48, H * 0.22, W / 2, H * 0.5, H * 0.8);
   v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, light ? "rgba(14,28,23,.08)" : "rgba(0,0,0,.5)");
   g.fillStyle = v; g.fillRect(0, 0, W, H);
+  if (cfg.photo) {
+    // Foto unten weich in Schwarz auslaufen lassen (wie das Triathlon-Poster), Text steht auf Schwarz
+    const b = g.createLinearGradient(0, H * 0.6, 0, H);
+    b.addColorStop(0, "rgba(0,0,0,0)"); b.addColorStop(0.45, "rgba(0,0,0,.62)"); b.addColorStop(1, "rgba(0,0,0,.96)");
+    g.fillStyle = b; g.fillRect(0, H * 0.6, W, H * 0.4);
+  }
   g.fillStyle = grain(g); g.fillRect(0, 0, W, H);
   // dünne, leicht schräge Linien wie auf den Foto-Postern
   g.save(); g.strokeStyle = light ? "rgba(14,28,23,.13)" : "rgba(255,255,255,.15)"; g.lineWidth = 1;
-  for (const y of [0.62, 0.67, 0.84, 0.93]) { g.beginPath(); g.moveTo(0, H * y + 8); g.lineTo(W, H * y - 8); g.stroke(); }
+  const lines = cfg.photo ? [0.6, 0.63, 0.66, 0.78, 0.8, 0.84, 0.87, 0.91, 0.96] : [0.62, 0.67, 0.84, 0.93];
+  if (cfg.photo) g.strokeStyle = "rgba(255,255,255,.11)";
+  for (const y of lines) { g.beginPath(); g.moveTo(0, H * y + 8); g.lineTo(W, H * y - 8); g.stroke(); }
   g.restore();
 }
 
@@ -242,7 +250,7 @@ function profile(g, act, look) {
 }
 
 /* ---------- Hybrid: Balken statt Strecke (16 gleich lange Abschnitte, Höhe = Tempo) ---------- */
-function barRects(act) {
+function barRects(act, base = 1050) {
   const N = 16, vals = [];
   if (act && act.hasTime) {
     for (let b = 0; b < N; b++) {
@@ -253,13 +261,13 @@ function barRects(act) {
       vals.push(dt > 0 ? (act.dist[i1] - act.dist[i0]) / dt : 0);
     }
   } else vals.push(...[.78, .58, .82, .72, .8, .46, .84, .9, .82, .52, .86, .66, .8, .7, .84, 1]);
-  const max = Math.max(...vals) || 1, x0 = 245, step = 33, base = 1050;
+  const max = Math.max(...vals) || 1, x0 = 245, step = 33;
   return vals.map((v, i) => { const h = 200 + 280 * (v / max); return [x0 + i * step, base - h, 12, h]; });
 }
-function bars(g, act, look) {
+function bars(g, act, look, base) {
   const ink = look.route || look.ink;
   g.save(); g.shadowColor = look.glow; g.shadowBlur = 18; g.fillStyle = ink;
-  barRects(act).forEach(([x, y, w, h], i) => { g.globalAlpha = i % 2 ? 0.6 : 1; g.fillRect(x, y, w, h); });
+  barRects(act, base).forEach(([x, y, w, h], i) => { g.globalAlpha = i % 2 ? 0.6 : 1; g.fillRect(x, y, w, h); });
   g.restore();
 }
 
@@ -288,22 +296,27 @@ export async function drawPoster(cfg) {
     : d.bars ? (c, col) => barRects(cfg.act).forEach(([x, y, w, h]) => { c.fillStyle = col; c.fillRect(x - 4, y, w + 8, h); }) : null;
   background(g, cfg, look, cfg.photo ? null : path, mark);
 
-  if (d.bars) bars(g, cfg.act, look);
+  if (d.bars) bars(g, cfg.act, look, cfg.photo ? 1010 : 1050); // mit Foto: Platz für den höheren Textblock
   else if (path) { route(g, path, look, !cfg.photo); if (!cfg.photo) profile(g, cfg.route, look); }
 
-  spaced(g, "Location:", W / 2, 152, 26, 7, ink);
-  spaced(g, t.place || "Your city, your country", W / 2, 190, 26, 7, ink);
-  if (t.date) spaced(g, t.date, W / 2, 228, 22, 6, ink);
+  // Mit Foto: kleinere, schmalere Schrift, Block etwas höher (wie das Triathlon-Poster)
+  const F = cfg.photo
+    ? { top: [160, 194, 226, 22, 4], race: [1058, 27, 4], who: [1097, 22, 3], stat: [1133, 19, 3] }
+    : { top: [152, 190, 228, 26, 7], race: [1118, 30, 7], who: [1162, 26, 6], stat: [1202, 23, 5] };
+  const [y1, y2, y3, ts, tt] = F.top;
+  spaced(g, "Location:", W / 2, y1, ts, tt, ink);
+  spaced(g, t.place || "Your city, your country", W / 2, y2, ts, tt, ink);
+  if (t.date) spaced(g, t.date, W / 2, y3, ts - 3, tt - 1, ink);
 
-  spaced(g, "Race: " + (t.race || "Your race " + d.race), W / 2, 1118, 30, 7, ink, 600);
-  spaced(g, `Participant: ${t.name || "Your name"} | Bib: ${t.bib || "0000"}`, W / 2, 1162, 26, 6, ink);
+  spaced(g, "Race: " + (t.race || "Your race " + d.race), W / 2, F.race[0], F.race[1], F.race[2], ink, 600);
+  spaced(g, `Participant: ${t.name || "Your name"} | Bib: ${t.bib || "0000"}`, W / 2, F.who[0], F.who[1], F.who[2], ink);
   const line = [`Distance: ${st.dist}`, st.time && `Time: ${st.time}`, st.pace && `${d.speed ? "Speed" : "Pace"}: ${st.pace}`].filter(Boolean).join(" | ");
-  spaced(g, line, W / 2, 1202, 23, 5, ink);
+  spaced(g, line, W / 2, F.stat[0], F.stat[1], F.stat[2], ink);
 
   // Wortmarke
   g.save(); g.font = "italic 800 52px Inter, Arial, sans-serif"; g.textAlign = "center"; g.fillStyle = ink;
   g.shadowColor = ink; g.shadowBlur = textGlow ? 10 : 0; if ("letterSpacing" in g) g.letterSpacing = "-1px";
-  g.fillText("SPURWERK", W / 2, 1335); g.restore();
+  g.fillText("SPURWERK", W / 2, cfg.photo ? 1305 : 1335); g.restore();
 
   if (cfg.preview !== false) {
     g.save(); g.translate(W / 2, H / 2); g.rotate(-Math.PI / 6);
