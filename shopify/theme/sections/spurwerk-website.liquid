@@ -1,12 +1,13 @@
 {%- comment -%} SPURWERK-Website 1:1 – erzeugt mit „npm run shopify-theme“ aus website/index.html. Nicht hier ändern, sondern in website/ und neu erzeugen. {%- endcomment -%}
 {{ 'spw-style.css' | asset_url | stylesheet_tag }}
-<link rel="preload" href="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-vendor--fonts--Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-vendor--fonts--Inter.woff2?v=4aacc6e7" as="font" type="font/woff2" crossorigin>
 <style>
   #header-group, .shopify-section-group-header-group, .shopify-section-group-footer-group, footer.footer:not(.spw-site footer), body > footer { display: none !important; }
   #MainContent { padding: 0 !important; margin: 0 !important; }
 </style>
 <script>
-  window.spw = function (p) { return "https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-" + p.replace(/\//g, "--"); };
+  window.SPW_V = {"img/fotoserie/10k.jpg":"938ce53b","img/fotoserie/custom.jpg":"87f39597","img/fotoserie/cycling.jpg":"42b4bb19","img/fotoserie/halbmarathon.jpg":"5748c41a","img/fotoserie/hybrid.jpg":"8f48328b","img/fotoserie/marathon.jpg":"869dcbfe","img/fotoserie/trail.jpg":"d68c8c28","img/fotoserie/triathlon.jpg":"11e7b369"};
+  window.spw = function (p) { return "https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-" + p.replace(/\//g, "--") + (window.SPW_V[p] ? "?v=" + window.SPW_V[p] : ""); };
   window.SPUR_MAP = {};
   ["Inter","Archivo","Fraunces","GeistMono"].forEach(function (f) { window.SPUR_MAP["vendor/fonts/" + f + ".woff2"] = window.spw("vendor/fonts/" + f + ".woff2"); });
   window.SPUR_MAP["demo/run.json"] = "{{ 'spw-demo-run.json' | asset_url }}";
@@ -73,7 +74,7 @@
   </section>
 
   <!-- ================= SHOP: Poster auf der Bilderleiste ================= -->
-  <section class="section" id="shop">
+  <section class="spw-section" id="shop">
     <div class="container">
       <div class="split-head">
         <div>
@@ -88,7 +89,7 @@
         <article class="product" data-reveal>
           <a href="/products/film-poster-marathon" class="nook nook-dark" data-sport="run" data-fixed>
             <span class="badge">Popular</span>
-            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--marathon.jpg" alt="Marathon poster: race photo in black and white with the route glowing on top"></div></div>
+            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--marathon.jpg?v=869dcbfe" alt="Marathon poster: race photo in black and white with the route glowing on top"></div></div>
             
           </a>
           <div class="product-body">
@@ -99,7 +100,7 @@
         </article>
         <article class="product" data-reveal>
           <a href="/products/film-poster-trail" class="nook nook-dark" data-sport="trail" data-fixed>
-            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--trail.jpg" alt="Ultra trail poster: race photo in black and white with the route glowing on top"></div></div>
+            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--trail.jpg?v=d68c8c28" alt="Ultra trail poster: race photo in black and white with the route glowing on top"></div></div>
             
           </a>
           <div class="product-body">
@@ -110,7 +111,7 @@
         </article>
         <article class="product" data-reveal>
           <a href="/products/film-poster-cycling" class="nook nook-dark" data-sport="bike" data-fixed>
-            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--cycling.jpg" alt="Cycling poster: race photo in black and white with the route glowing on top"></div></div>
+            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--cycling.jpg?v=42b4bb19" alt="Cycling poster: race photo in black and white with the route glowing on top"></div></div>
           </a>
           <div class="product-body">
             <div class="product-row"><h3>Cycling poster</h3><span class="price">from €24</span></div>
@@ -120,7 +121,7 @@
         </article>
         <article class="product" data-reveal>
           <a href="/products/film-poster-triathlon" class="nook nook-dark" data-sport="tri" data-fixed>
-            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--triathlon.jpg" alt="Triathlon poster: bike photo in black and white with the route glowing on top"></div></div>
+            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--triathlon.jpg?v=11e7b369" alt="Triathlon poster: bike photo in black and white with the route glowing on top"></div></div>
             
           </a>
           <div class="product-body">
@@ -132,7 +133,7 @@
         <article class="product" data-reveal>
           <a href="/products/film-poster-hybrid" class="nook nook-dark" data-sport="hybrid" data-fixed>
             <span class="badge">New</span>
-            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--hybrid.jpg" alt="HYROX poster: glowing bars for 8 runs over a dark race photo"></div></div>
+            <div class="pframe f-none lean"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--hybrid.jpg?v=8f48328b" alt="HYROX poster: glowing bars for 8 runs over a dark race photo"></div></div>
             
           </a>
           <div class="product-body">
@@ -152,7 +153,7 @@
 
 
   <!-- ================= WALL STUDIO (Konfigurator) ================= -->
-  <section class="section section-alt" id="studio">
+  <section class="spw-section section-alt" id="studio">
     <div class="container configurator">
       <div class="config-preview">
         <!-- Raum: 1 Einheit = 1 cm. Poster, Rahmen und Möbel maßstabsgetreu. Ebenen bewegen sich mit der Maus. -->
@@ -161,7 +162,7 @@
           <div class="room-light"></div>
           <div class="pframe f-black room-frame" id="room-frame" style="--w:21">
             <span class="plight" aria-hidden="true"><span></span></span>
-            <div class="pmat"><img width="800" height="1131" loading="lazy" decoding="async" id="cfg-img" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--marathon.jpg" alt="Poster preview"></div>
+            <div class="pmat"><img width="800" height="1131" loading="lazy" decoding="async" id="cfg-img" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--marathon.jpg?v=869dcbfe" alt="Poster preview"></div>
             <i class="glass"></i>
           </div>
           <div class="sideboard"><span></span></div>
@@ -207,11 +208,11 @@
           <div class="drops">
             <!-- Strava: immer sichtbar (strava.js). Mit Strava-App = Login, ohne = Hinweis zum GPX-Export. data-api = Adresse der Login-Funktion, leer = dieser Server -->
             <div class="strava" id="strava" data-api="" hidden>
-              <a id="strava-connect" class="logo-btn" title="Connect with Strava"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--marken--strava.png" alt="Connect with Strava" width="64" height="64"></a>
+              <a id="strava-connect" class="logo-btn" title="Connect with Strava"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--marken--strava.png?v=1f04adfc" alt="Connect with Strava" width="64" height="64"></a>
             </div>
             <label class="drop logo-btn" id="up-drop-adidas" data-source="adidas Running file" title="adidas Running: upload GPX, TCX or FIT">
               <input type="file" id="up-file-adidas" accept=".gpx,.tcx,.fit,.gz" aria-label="adidas Running: upload GPX, TCX or FIT">
-              <img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--marken--adidas-running.png" alt="" width="64" height="64">
+              <img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--marken--adidas-running.png?v=886abb42" alt="" width="64" height="64">
             </label>
             <label class="drop drop-file" id="up-drop">
               <input type="file" id="up-file" accept=".gpx,.tcx,.fit,.gz">
@@ -225,7 +226,7 @@
             <p class="strava-head">Pick an activity <button type="button" id="strava-off" class="up-remove">Disconnect</button></p>
             <ul id="strava-items"></ul>
             <button type="button" id="strava-more" class="strava-more">Show more</button>
-            <img loading="lazy" decoding="async" class="strava-powered" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--strava--powered-by.svg" alt="Powered by Strava" width="146" height="15">
+            <img loading="lazy" decoding="async" class="strava-powered" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--strava--powered-by.svg?v=ab8078e0" alt="Powered by Strava" width="146" height="15">
           </div>
           <p class="up-status" id="up-status" role="status" hidden></p>
           <button type="button" class="up-remove" id="up-remove" hidden>Remove my route</button>
@@ -307,34 +308,34 @@
     </div>
     <div class="gallery-wall">
         <figure class="gw gw-a4" data-reveal>
-          <button type="button" class="pframe f-black" data-sport="half" aria-label="Design a half marathon poster"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--halbmarathon.jpg" alt="Half marathon poster: race photo in black and white with the route glowing on top"></div></button>
+          <button type="button" class="pframe f-black" data-sport="half" aria-label="Design a half marathon poster"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--halbmarathon.jpg?v=5748c41a" alt="Half marathon poster: race photo in black and white with the route glowing on top"></div></button>
           <figcaption>Half marathon <span>A4</span></figcaption>
         </figure>
         <figure class="gw gw-a3" data-reveal>
-          <button type="button" class="pframe f-white" data-sport="trail" aria-label="Design a trail poster"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--trail.jpg" alt="Trail poster: runners in the mountains in black and white with the route glowing on top"></div></button>
+          <button type="button" class="pframe f-white" data-sport="trail" aria-label="Design a trail poster"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--trail.jpg?v=d68c8c28" alt="Trail poster: runners in the mountains in black and white with the route glowing on top"></div></button>
           <figcaption>Trail <span>A3</span></figcaption>
         </figure>
         <figure class="gw gw-a2" data-reveal>
-          <button type="button" class="pframe f-black" data-sport="marathon" aria-label="Design a marathon poster"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--marathon.jpg" alt="Marathon poster: finish line photo in black and white with the route glowing on top"></div></button>
+          <button type="button" class="pframe f-black" data-sport="marathon" aria-label="Design a marathon poster"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--marathon.jpg?v=869dcbfe" alt="Marathon poster: finish line photo in black and white with the route glowing on top"></div></button>
           <figcaption>Marathon <span>A2</span></figcaption>
         </figure>
         <figure class="gw gw-a2" data-reveal>
-          <button type="button" class="pframe f-white" data-sport="bike" aria-label="Design a cycling poster"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--cycling.jpg" alt="Cycling poster: road race photo in black and white with the route glowing on top"></div></button>
+          <button type="button" class="pframe f-white" data-sport="bike" aria-label="Design a cycling poster"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--cycling.jpg?v=42b4bb19" alt="Cycling poster: road race photo in black and white with the route glowing on top"></div></button>
           <figcaption>Cycling <span>A2</span></figcaption>
         </figure>
         <figure class="gw gw-a3" data-reveal>
-          <button type="button" class="pframe f-black" data-sport="hybrid" aria-label="Design a HYROX poster"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--hybrid.jpg" alt="HYROX poster: sled push photo in black and white with glowing lap bars"></div></button>
+          <button type="button" class="pframe f-black" data-sport="hybrid" aria-label="Design a HYROX poster"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--hybrid.jpg?v=8f48328b" alt="HYROX poster: sled push photo in black and white with glowing lap bars"></div></button>
           <figcaption>HYROX <span>A3</span></figcaption>
         </figure>
         <figure class="gw gw-a4" data-reveal>
-          <button type="button" class="pframe f-white" data-sport="tri" aria-label="Design a triathlon poster"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--triathlon.jpg" alt="Triathlon poster: open water swimmer in black and white with the route glowing on top"></div></button>
+          <button type="button" class="pframe f-white" data-sport="tri" aria-label="Design a triathlon poster"><div class="pmat"><img width="1000" height="1414" loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--fotoserie--triathlon.jpg?v=11e7b369" alt="Triathlon poster: open water swimmer in black and white with the route glowing on top"></div></button>
           <figcaption>Triathlon <span>A4</span></figcaption>
         </figure>
     </div>
   </section>
 
   <!-- ================= HOW IT WORKS ================= -->
-  <section class="section how" id="how">
+  <section class="spw-section how" id="how">
     <div class="container">
       <p class="eyebrow">How it works</p>
       <h2 class="h2" data-reveal>Three steps <em>to your wall.</em></h2>
@@ -365,7 +366,7 @@
 
   <!-- ================= GIFT ================= -->
   <section class="split">
-    <img width="1472" height="1840" loading="lazy" decoding="async" class="split-img bw" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--finish.jpg" alt="Two athletes lying exhausted on the finish line, black and white">
+    <img width="1472" height="1840" loading="lazy" decoding="async" class="split-img bw" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--finish.jpg?v=259b9cff" alt="Two athletes lying exhausted on the finish line, black and white">
     <div class="split-text">
       <p class="eyebrow">As a gift</p>
       <h2 class="h2" data-reveal>The gift <em>for finishers.</em></h2>
@@ -380,7 +381,7 @@
   </section>
 
   <!-- ================= DETAILS ================= -->
-  <section class="section">
+  <section class="spw-section">
     <div class="container">
       <p class="eyebrow">What's on it</p>
       <h2 class="h2" data-reveal>Your data. <em>On one sheet.</em></h2>
@@ -394,9 +395,9 @@
   </section>
 
   <!-- ================= ABOUT ================= -->
-  <section class="section section-tight">
+  <section class="spw-section section-tight">
     <div class="container about">
-      <img width="736" height="920" loading="lazy" decoding="async" class="about-img bw" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--laeufer.jpg" alt="Runner in a white singlet in motion, black and white" data-reveal>
+      <img width="736" height="920" loading="lazy" decoding="async" class="about-img bw" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--laeufer.jpg?v=1e570e6d" alt="Runner in a white singlet in motion, black and white" data-reveal>
       <div>
         <p class="eyebrow">Behind SPURWERK</p>
         <h2 class="h2" data-reveal>Made by someone <em>who runs.</em></h2>
@@ -406,7 +407,7 @@
   </section>
 
   <!-- ================= FAQ ================= -->
-  <section class="section section-line" id="faq">
+  <section class="spw-section section-line" id="faq">
     <div class="container faq">
       <div>
         <p class="eyebrow">FAQ</p>
@@ -427,7 +428,7 @@
   </section>
 
   <!-- ================= ORDER ================= -->
-  <section class="section section-tight" id="order">
+  <section class="spw-section section-tight" id="order">
     <div class="container">
       <div class="cta slats" data-reveal>
         <div class="cta-inner">
@@ -482,8 +483,8 @@
 
 
 </div>
-<script src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-vendor--gsap--gsap.min.js"></script>
-<script src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-vendor--gsap--ScrollTrigger.min.js"></script>
+<script src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-vendor--gsap--gsap.min.js?v=1353a530"></script>
+<script src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-vendor--gsap--ScrollTrigger.min.js?v=6c6bcf37"></script>
 <script src="{{ 'spw-shop.js' | asset_url }}"></script>
 <script src="{{ 'spw-motion.js' | asset_url }}"></script>
 <script type="module" src="{{ 'spw-studio3d.js' | asset_url }}"></script>

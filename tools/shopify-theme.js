@@ -5,6 +5,7 @@
 // Bilder, Schriften, GSAP und Three.js liegen in Shopify unter Inhalte → Dateien
 // mit dem Namen spw-<pfad mit -- statt />, z. B. img/fotoserie/trail.jpg → spw-img--fotoserie--trail.jpg.
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,7 +13,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEB = path.join(ROOT, "website");
 const OUT = path.join(ROOT, "shopify", "theme");
 const FILES = "https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-";
-const file = (p) => FILES + p.replace(/\//g, "--"); // Adresse in Shopify-Dateien
+// Versionsnummer aus dem Dateiinhalt: Shopifys CDN liefert sonst nach dem Ersetzen noch lange das alte Bild
+const ver = (p) => { const f = path.join(WEB, p); return fs.existsSync(f) ? crypto.createHash("md5").update(fs.readFileSync(f)).digest("hex").slice(0, 8) : ""; };
+const file = (p) => FILES + p.replace(/\//g, "--") + (ver(p) ? "?v=" + ver(p) : ""); // Adresse in Shopify-Dateien
+// Für Bilder, die das Skript erst zur Laufzeit wählt (Beispielposter je Disziplin)
+const VERS = Object.fromEntries(fs.readdirSync(path.join(WEB, "img", "fotoserie")).map((n) => [`img/fotoserie/${n}`, ver(`img/fotoserie/${n}`)]));
 const read = (n) => fs.readFileSync(path.join(WEB, n), "utf8");
 const write = (n, s) => { const f = path.join(OUT, n); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
 const DEMOS = ["run", "trail", "bike"];
@@ -20,7 +25,8 @@ const DEMOS = ["run", "trail", "bike"];
 fs.rmSync(OUT, { recursive: true, force: true });
 
 /* ---------- CSS: Bild- und Schrift-Adressen auf Shopify-Dateien ---------- */
-write("assets/spw-style.css", read("style.css").replace(/url\((?!["']?(data:|https?:))["']?((img|vendor)\/[^"')]+)["']?\)/g, (_, _d, p) => `url("${file(p)}")`));
+// Klasse „section“ heißt im Shop „spw-section“: Das Shopify-Theme macht jede .section durchsichtig (dunkle Flächen fehlten sonst)
+write("assets/spw-style.css", read("style.css").replace(/\.section(?![\w-])/g, ".spw-section").replace(/url\((?!["']?(data:|https?:))["']?((img|vendor)\/[^"')]+)["']?\)/g, (_, _d, p) => `url("${file(p)}")`));
 
 /* ---------- Skripte ---------- */
 // Bildpfade in Anführungszeichen ("img/…", `img/${x}.jpg`) über window.spw() auflösen
@@ -47,6 +53,7 @@ const html = read("index.html");
 let body = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
 body = body.slice(0, body.indexOf("<!-- GSAP")); // Skripte kommen unten neu dazu
 body = body
+  .replace(/class="section(?=[\s"])/g, 'class="spw-section')
   .replace("<main>", '<div class="spw-main">').replace("</main>", "</div>")
   .replace('<a href="#" class="logo">', '<a href="/" class="logo">')
   .replace(/href="impressum\.html"/g, 'href="/pages/impressum"')
@@ -62,7 +69,8 @@ const section = `{%- comment -%} SPURWERK-Website 1:1 – erzeugt mit „npm run
   #MainContent { padding: 0 !important; margin: 0 !important; }
 </style>
 <script>
-  window.spw = function (p) { return ${JSON.stringify(FILES)} + p.replace(/\\//g, "--"); };
+  window.SPW_V = ${JSON.stringify(VERS)};
+  window.spw = function (p) { return ${JSON.stringify(FILES)} + p.replace(/\\//g, "--") + (window.SPW_V[p] ? "?v=" + window.SPW_V[p] : ""); };
   window.SPUR_MAP = {};
   ["Inter","Archivo","Fraunces","GeistMono"].forEach(function (f) { window.SPUR_MAP["vendor/fonts/" + f + ".woff2"] = window.spw("vendor/fonts/" + f + ".woff2"); });
 ${DEMOS.map((d) => `  window.SPUR_MAP["demo/${d}.json"] = "{{ 'spw-demo-${d}.json' | asset_url }}";`).join("\n")}
