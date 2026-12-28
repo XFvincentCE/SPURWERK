@@ -86,8 +86,7 @@ ${body}
 <script type="importmap">${JSON.stringify({ imports: Object.fromEntries(["three.module.js", "addons/environments/RoomEnvironment.js", "addons/loaders/HDRLoader.js", "addons/utils/BufferGeometryUtils.js"].map((f) => [f === "three.module.js" ? "three" : "three/" + f, file("vendor/three/" + f)])) })}</script>
 <script type="module" src="{{ 'spw-studio3d.js' | asset_url }}"></script>
 <script type="module" src="{{ 'spw-upload.js' | asset_url }}"></script>
-<script type="module" src="{{ 'spw-strava.js' | asset_url }}"></script>
-{% schema %}
+${html.includes('src="strava.js"') ? `<script type="module" src="{{ 'spw-strava.js' | asset_url }}"></script>\n` : ""}{% schema %}
 { "name": "SPURWERK Website", "settings": [], "presets": [{ "name": "SPURWERK Website" }] }
 {% endschema %}
 `;

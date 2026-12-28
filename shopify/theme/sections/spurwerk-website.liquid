@@ -203,17 +203,9 @@
         <!-- Eigene Aktivität: Datei wird nur im Browser gelesen (upload.js), nie hochgeladen -->
         <fieldset class="option upload" id="upload">
           <legend>Your route <span id="up-name">Example</span></legend>
-          <!-- Einzelne Buttons: Strava-Logo (Verbinden), adidas-Running-Logo (Datei wählen), Datei (GPX/TCX/FIT).
-               Logos von Vincent in img/marken/. Alle .drop lesen die Datei gleich ein (upload.js). Datei bleibt im Browser. -->
+          <!-- Strava- und adidas-Running-Buttons vorerst entfernt (Strava-App noch nicht eingerichtet, 28.12.2026).
+               Zurückholen: aus Git-Verlauf (Commit vor „Strava/adidas entfernt“) und das strava.js-Skript unten wieder einbinden. -->
           <div class="drops">
-            <!-- Strava: immer sichtbar (strava.js). Mit Strava-App = Login, ohne = Hinweis zum GPX-Export. data-api = Adresse der Login-Funktion, leer = dieser Server -->
-            <div class="strava" id="strava" data-api="" hidden>
-              <a id="strava-connect" class="logo-btn" title="Connect with Strava"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--marken--strava.png?v=1f04adfc" alt="Connect with Strava" width="64" height="64"></a>
-            </div>
-            <label class="drop logo-btn" id="up-drop-adidas" data-source="adidas Running file" title="adidas Running: upload GPX, TCX or FIT">
-              <input type="file" id="up-file-adidas" accept=".gpx,.tcx,.fit,.gz" aria-label="adidas Running: upload GPX, TCX or FIT">
-              <img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--marken--adidas-running.png?v=886abb42" alt="" width="64" height="64">
-            </label>
             <label class="drop drop-file" id="up-drop">
               <input type="file" id="up-file" accept=".gpx,.tcx,.fit,.gz">
               <span class="drop-icon" aria-hidden="true">↑</span>
@@ -221,19 +213,12 @@
             </label>
           </div>
           <p class="up-works">The file stays on your device.</p>
-          <p class="up-status" id="strava-msg" role="status" hidden></p>
-          <div class="strava-list" id="strava-list" hidden>
-            <p class="strava-head">Pick an activity <button type="button" id="strava-off" class="up-remove">Disconnect</button></p>
-            <ul id="strava-items"></ul>
-            <button type="button" id="strava-more" class="strava-more">Show more</button>
-            <img loading="lazy" decoding="async" class="strava-powered" src="https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-img--strava--powered-by.svg?v=ab8078e0" alt="Powered by Strava" width="146" height="15">
-          </div>
           <p class="up-status" id="up-status" role="status" hidden></p>
           <button type="button" class="up-remove" id="up-remove" hidden>Remove my route</button>
           <details class="howto">
             <summary>How do I get my file?</summary>
             <ol>
-              <li><b>Strava:</b> use “Connect with Strava” above, or open the activity in a web browser (the app has no export), click “…” and choose “Export GPX”.</li>
+              <li><b>Strava:</b> open the activity in a web browser (the app has no export), click “…” and choose “Export GPX”.</li>
               <li><b>adidas Running:</b> the app cannot export single runs. Request your data export in your adidas Running account settings. You get a download with your runs as GPX files.</li>
               <li><b>Watch or bike computer apps:</b> open the activity, choose Export or Share and pick GPX or FIT.</li>
               <li>Then drop the file here. You can change title, place and date afterwards.</li>
@@ -491,7 +476,6 @@
 <script type="importmap">{"imports":{"three":"https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-vendor--three--three.module.js?v=78f1724e","three/addons/environments/RoomEnvironment.js":"https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-vendor--three--addons--environments--RoomEnvironment.js?v=d903b2e2","three/addons/loaders/HDRLoader.js":"https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-vendor--three--addons--loaders--HDRLoader.js?v=6e206483","three/addons/utils/BufferGeometryUtils.js":"https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-vendor--three--addons--utils--BufferGeometryUtils.js?v=70adc70a"}}</script>
 <script type="module" src="{{ 'spw-studio3d.js' | asset_url }}"></script>
 <script type="module" src="{{ 'spw-upload.js' | asset_url }}"></script>
-<script type="module" src="{{ 'spw-strava.js' | asset_url }}"></script>
 {% schema %}
 { "name": "SPURWERK Website", "settings": [], "presets": [{ "name": "SPURWERK Website" }] }
 {% endschema %}

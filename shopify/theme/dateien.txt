@@ -7,10 +7,7 @@ img--fotoserie--marathon.jpg
 img--fotoserie--trail.jpg
 img--fotoserie--triathlon.jpg
 img--laeufer.jpg
-img--marken--adidas-running.png
-img--marken--strava.png
 img--sprint-breit.jpg
-img--strava--powered-by.svg
 img--tex--eiche-quer.jpg
 img--tex--eiche.jpg
 img--tex--nussbaum-quer.jpg
