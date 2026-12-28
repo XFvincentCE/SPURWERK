@@ -108,12 +108,21 @@ gallery?.addEventListener("mousemove", (e) => {
   gallery.style.setProperty("--gx", e.clientX - r.left + "px");
   gallery.style.setProperty("--gy", e.clientY - r.top + "px");
 });
+// Disziplin im Wand-Studio wählen, hinscrollen und den Hinweis „bitte ausfüllen“ aufleuchten lassen (upload.js)
+function goStudio(sport) {
+  if (studio) studio(sport);
+  document.getElementById("studio").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  setTimeout(() => window.spurHint?.(), calm ? 0 : 700);
+}
 document.querySelectorAll(".gallery-wall .pframe").forEach((f) => {
-  f.addEventListener("click", () => {
-    if (studio) studio(f.dataset.sport);
-    document.getElementById("studio").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
-    // Poster ist noch ein Beispiel: Hinweis „bitte ausfüllen“ aufleuchten lassen (upload.js)
-    setTimeout(() => window.spurHint?.(), calm ? 0 : 700);
+  f.addEventListener("click", () => goStudio(f.dataset.sport));
+});
+// Shop-Kacheln: nicht auf die leere Produktseite, sondern gleich ins Wand-Studio zum Ausfüllen
+document.querySelectorAll(".nook[data-sport]").forEach((a) => {
+  a.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // neuer Tab: normaler Link
+    e.preventDefault();
+    goStudio(a.dataset.sport);
   });
 });
 
