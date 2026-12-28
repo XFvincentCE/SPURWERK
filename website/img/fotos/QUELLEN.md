@@ -9,10 +9,11 @@ und kein Recht am eigenen Bild der abgebildeten Personen.
 
 | Datei | Poster | Unsplash-Link | Fotograf/in |
 |---|---|---|---|
-| zieleinlauf.jpg | Marathon | (bitte eintragen) | |
+| stadtmarathon.jpg | Marathon (seit 28.12.2026, von Vincent geschickt) | (bitte eintragen) | |
 | laeuferin.jpg | Halbmarathon | (bitte eintragen) | |
 | bergtrail.jpg | Trail | (bitte eintragen) | |
 | radfeld.jpg | Cycling | (bitte eintragen) | |
 | schwimmen.jpg | Triathlon | (bitte eintragen) | |
 | schlitten.jpg | Hybrid race | (bitte eintragen) | |
-| stadtlauf.jpg | (Reserve, nicht benutzt) | (bitte eintragen) | |
+| zieleinlauf.jpg | (nicht mehr benutzt, CIM-Banner im Bild) | | |
+| stadtlauf.jpg | Custom | (bitte eintragen) | |
