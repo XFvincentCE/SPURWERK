@@ -18,6 +18,20 @@ const FILES = "https://cdn.shopify.com/s/files/1/1136/4450/3379/files/spw-";
 // Versionsnummer aus dem Dateiinhalt: Shopifys CDN liefert sonst nach dem Ersetzen noch lange das alte Bild
 const ver = (p) => { const f = path.join(WEB, p); return fs.existsSync(f) ? crypto.createHash("md5").update(fs.readFileSync(f)).digest("hex").slice(0, 8) : ""; };
 const file = (p) => FILES + p.replace(/\//g, "--") + (ver(p) ? "?v=" + ver(p) : ""); // Adresse in Shopify-Dateien
+// Shopifys CDN verkleinert Bilder auf Wunsch (&width=) und liefert sie als WebP/AVIF – lädt viel schneller
+const sized = (p, w) => { const u = file(p); return u + (u.includes("?") ? "&" : "?") + "width=" + w; };
+// Große Hintergrundbilder im CSS: so breit reicht (Rest wäre unnötige Ladezeit)
+const CSS_W = { "img/sprint-breit.jpg": 1800, "img/textures/beton_diff.jpg": 1024, "img/tex/nussbaum.jpg": 900, "img/tex/putz.jpg": 1024 };
+// Bilder in der Seite: mehrere Größen anbieten, der Browser nimmt die passende
+const SIZES = { "split-img": "(max-width: 900px) 100vw, 50vw", "about-img": "(max-width: 900px) 100vw, 45vw" };
+const srcset = (tag) => {
+  const m = tag.match(/src="(img\/[^"]+\.jpg)"/), w = +(tag.match(/width="(\d+)"/) || [])[1];
+  if (!m || !w || / id="/.test(tag)) return tag; // Studio-Bild (id) tauscht das Skript selbst aus
+  const ws = [360, 540, 720, 1000, 1440].filter((x) => x < w).concat(w);
+  const cls = (tag.match(/class="([^"]*)"/) || [, ""])[1].split(" ").find((c) => SIZES[c]);
+  const sizes = cls ? SIZES[cls] : "(max-width: 700px) 46vw, 340px"; // Poster in Shop-Kacheln und Galeriewand
+  return tag.replace("<img ", `<img srcset="${ws.map((x) => `${sized(m[1], x)} ${x}w`).join(", ")}" sizes="${sizes}" `);
+};
 // Für Bilder, die das Skript erst zur Laufzeit wählt (Beispielposter je Disziplin)
 const VERS = Object.fromEntries(fs.readdirSync(path.join(WEB, "img", "fotoserie")).map((n) => [`img/fotoserie/${n}`, ver(`img/fotoserie/${n}`)]));
 const read = (n) => fs.readFileSync(path.join(WEB, n), "utf8");
@@ -28,7 +42,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 
 /* ---------- CSS: Bild- und Schrift-Adressen auf Shopify-Dateien ---------- */
 // Klasse „section“ heißt im Shop „spw-section“: Das Shopify-Theme macht jede .section durchsichtig (dunkle Flächen fehlten sonst)
-write("assets/spw-style.css", read("style.css").replace(/\.section(?![\w-])/g, ".spw-section").replace(/url\((?!["']?(data:|https?:))["']?((img|vendor)\/[^"')]+)["']?\)/g, (_, _d, p) => `url("${file(p)}")`));
+write("assets/spw-style.css", read("style.css").replace(/\.section(?![\w-])/g, ".spw-section").replace(/url\((?!["']?(data:|https?:))["']?((img|vendor)\/[^"')]+)["']?\)/g, (_, _d, p) => `url("${CSS_W[p] ? sized(p, CSS_W[p]) : file(p)}")`));
 
 /* ---------- Skripte ---------- */
 // Bildpfade in Anführungszeichen ("img/…", `img/${x}.jpg`) über window.spw() auflösen
@@ -60,6 +74,7 @@ body = body
   .replace('<a href="#" class="logo">', '<a href="/" class="logo">')
   .replace(/href="impressum\.html"/g, 'href="/pages/impressum"')
   .replace(/href="datenschutz\.html"/g, 'href="/policies/privacy-policy"')
+  .replace(/<img [^>]*>/g, srcset)
   .replace(/(src|href)="((img|vendor)\/[^"]+)"/g, (_, a, p) => `${a}="${file(p)}"`);
 if (/(src|href)="(?!https?:|\/|#|mailto:|data:)[^"]+"/.test(body)) throw new Error("Noch relative Adresse in index.html: " + body.match(/(src|href)="(?!https?:|\/|#|mailto:|data:)[^"]+"/)[0]);
 
@@ -86,7 +101,8 @@ ${body}
 <script src="{{ 'spw-motion.js' | asset_url }}"></script>
 ${SHOP_3D ? `<!-- 3D-Wand-Studio: sagt dem Browser, wo Three.js in den Shopify-Dateien liegt (fehlte → nur flache Ansicht) -->
 <script type="importmap">${JSON.stringify({ imports: Object.fromEntries(["three.module.js", "addons/environments/RoomEnvironment.js", "addons/loaders/HDRLoader.js", "addons/utils/BufferGeometryUtils.js"].map((f) => [f === "three.module.js" ? "three" : "three/" + f, file("vendor/three/" + f)])) })}</script>
-` : ""}<script type="module" src="{{ 'spw-studio3d.js' | asset_url }}"></script>
+<script type="module" src="{{ 'spw-studio3d.js' | asset_url }}"></script>
+` : "<!-- 3D aus: spw-studio3d.js wird gar nicht erst geladen -->\n"}
 <script type="module" src="{{ 'spw-upload.js' | asset_url }}"></script>
 ${html.includes('src="strava.js"') ? `<script type="module" src="{{ 'spw-strava.js' | asset_url }}"></script>\n` : ""}{% schema %}
 { "name": "SPURWERK Website", "settings": [], "presets": [{ "name": "SPURWERK Website" }] }
