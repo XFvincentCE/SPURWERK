@@ -210,22 +210,62 @@
           <p class="up-works">The file stays on your device.</p>
           <p class="up-status" id="up-status" role="status" hidden></p>
           <button type="button" class="up-remove" id="up-remove" hidden>Remove my route</button>
-          <details class="howto">
-            <summary>How do I get my file?</summary>
-            <!-- Anleitung je Marke (Stand 12/2026, Menünamen können sich ändern). Markennamen nur als Hilfetext, nicht im Design -->
-            <ul class="howto-list">
-              <li><b>Garmin:</b> open the activity on connect.garmin.com in a web browser, click the gear icon and choose “Export to GPX” or “Export Original” (FIT).</li>
-              <li><b>Apple Watch:</b> the Fitness app has no export. In the Health app, tap your profile picture, then “Export All Health Data”. The download has your routes as GPX files in the folder “workout-routes”.</li>
-              <li><b>Coros:</b> in the Coros app, open the activity, tap “…” and choose “Export Data”, then GPX or FIT.</li>
-              <li><b>Polar:</b> open the session on flow.polar.com, click “…” and choose “Export session”, then GPX or TCX.</li>
-              <li><b>Suunto:</b> in the Suunto app, open the workout, tap “…” and choose export or share as GPX or FIT.</li>
-              <li><b>Wahoo:</b> in the ELEMNT app, open the ride in your history, tap share and send yourself the FIT file.</li>
-              <li><b>Strava:</b> open the activity in a web browser (the app has no export), click “…” and choose “Export GPX”.</li>
-              <li><b>adidas Running:</b> request your data export in your account settings. The download has your runs as GPX files.</li>
-              <li><b>Other watches</b> (Samsung, Huawei, Amazfit, Fitbit …): if the app has no export, connect it to Strava and export from there.</li>
-            </ul>
-            <p class="howto-end">Then drop the file here. You can change title, place and date afterwards. Menu names can differ slightly between app versions.</p>
-          </details>
+          <!-- Anleitung je Marke, immer sichtbar (Stand 12/2026, Menünamen können sich ändern). Markennamen nur als Hilfetext, nicht im Design.
+               Umschalten: shop.js (.howto-brands). Ohne JavaScript ist Garmin offen. -->
+          <div class="howto-box" id="howto">
+            <p class="howto-title">Where do I find my file?</p>
+            <div class="howto-brands" role="tablist" aria-label="Your watch or app">
+              <button type="button" role="tab" class="howto-brand is-active" data-brand="garmin" aria-selected="true" aria-controls="howto-garmin">Garmin</button>
+              <button type="button" role="tab" class="howto-brand" data-brand="apple" aria-selected="false" aria-controls="howto-apple">Apple Watch</button>
+              <button type="button" role="tab" class="howto-brand" data-brand="coros" aria-selected="false" aria-controls="howto-coros">Coros</button>
+              <button type="button" role="tab" class="howto-brand" data-brand="polar" aria-selected="false" aria-controls="howto-polar">Polar</button>
+              <button type="button" role="tab" class="howto-brand" data-brand="suunto" aria-selected="false" aria-controls="howto-suunto">Suunto</button>
+              <button type="button" role="tab" class="howto-brand" data-brand="wahoo" aria-selected="false" aria-controls="howto-wahoo">Wahoo</button>
+              <button type="button" role="tab" class="howto-brand" data-brand="strava" aria-selected="false" aria-controls="howto-strava">Strava</button>
+              <button type="button" role="tab" class="howto-brand" data-brand="other" aria-selected="false" aria-controls="howto-other">Other</button>
+            </div>
+            <ol class="howto-steps" id="howto-garmin" role="tabpanel">
+              <li>Open <b>connect.garmin.com</b> in a web browser and log in.</li>
+              <li>Open your activity and click the <b>gear icon</b> at the top right.</li>
+              <li>Choose <b>“Export to GPX”</b> (or “Export Original” for FIT).</li>
+            </ol>
+            <ol class="howto-steps" id="howto-apple" role="tabpanel" hidden>
+              <li>Open the <b>Health</b> app on your iPhone and tap your profile picture.</li>
+              <li>Tap <b>“Export All Health Data”</b> and save the file.</li>
+              <li>Unzip it. Your routes are GPX files in the folder <b>“workout-routes”</b>.</li>
+            </ol>
+            <ol class="howto-steps" id="howto-coros" role="tabpanel" hidden>
+              <li>Open the activity in the <b>Coros</b> app.</li>
+              <li>Tap <b>“…”</b> at the top right and choose <b>“Export Data”</b>.</li>
+              <li>Pick <b>GPX</b> or <b>FIT</b> and save the file.</li>
+            </ol>
+            <ol class="howto-steps" id="howto-polar" role="tabpanel" hidden>
+              <li>Open <b>flow.polar.com</b> in a web browser and open the session.</li>
+              <li>Click <b>“…”</b> and choose <b>“Export session”</b>.</li>
+              <li>Pick <b>GPX</b> or <b>TCX</b>.</li>
+            </ol>
+            <ol class="howto-steps" id="howto-suunto" role="tabpanel" hidden>
+              <li>Open the workout in the <b>Suunto</b> app.</li>
+              <li>Tap <b>“…”</b> and choose export or share.</li>
+              <li>Pick <b>GPX</b> or <b>FIT</b> and save the file.</li>
+            </ol>
+            <ol class="howto-steps" id="howto-wahoo" role="tabpanel" hidden>
+              <li>Open the <b>ELEMNT</b> app and go to your history.</li>
+              <li>Open the ride and tap <b>share</b>.</li>
+              <li>Send yourself the <b>FIT</b> file.</li>
+            </ol>
+            <ol class="howto-steps" id="howto-strava" role="tabpanel" hidden>
+              <li>Open the activity on <b>strava.com</b> in a web browser (the app has no export).</li>
+              <li>Click <b>“…”</b> next to the activity.</li>
+              <li>Choose <b>“Export GPX”</b>.</li>
+            </ol>
+            <ol class="howto-steps" id="howto-other" role="tabpanel" hidden>
+              <li>Samsung, Huawei, Amazfit, Fitbit and others: connect your watch app to <b>Strava</b>.</li>
+              <li>Wait until the activity shows up there.</li>
+              <li>Then follow the <b>Strava</b> steps.</li>
+            </ol>
+            <p class="howto-end">Then upload the file above. Menu names can differ slightly between app versions.</p>
+          </div>
         </fieldset>
 
         <!-- Foto: bleibt im Browser (Objekt-Adresse), wird nie hochgeladen. Ohne Foto: Fläche wählen -->

@@ -1022,3 +1022,15 @@ details.howto .howto-end { margin-top: 10px; font-size: 13px; color: var(--muted
 .cart-pop-actions .btn { flex: 1 1 150px; justify-content: center; cursor: pointer; font: inherit; font-weight: 600; }
 .cart-pop .btn-ghost { border: 1px solid var(--line); background: #fff; }
 #cfg-buy.is-busy { opacity: .6; pointer-events: none; }
+
+/* Datei-Anleitung je Uhrenmarke: immer sichtbar unter dem Upload-Button */
+.howto-box { margin-top: 14px; padding: 16px 16px 14px; border-radius: 16px; background: #f3f4f6; border: 1px solid rgba(15,20,30,.06); }
+.howto-title { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.howto-brands { display: flex; flex-wrap: wrap; gap: 6px; }
+.howto-brand { padding: 7px 12px; border-radius: 100px; border: 1px solid rgba(15,20,30,.12); background: #fff; font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.howto-brand:hover { border-color: rgba(15,20,30,.35); }
+.howto-brand.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.howto-brand:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.howto-steps { margin: 14px 0 0; padding-left: 22px; display: grid; gap: 8px; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.howto-steps b { font-weight: 600; }
+.howto-box .howto-end { margin: 12px 0 0; font-size: 12px; color: var(--muted); }

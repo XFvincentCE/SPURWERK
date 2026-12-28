@@ -194,3 +194,9 @@ document.getElementById("nav-cart")?.addEventListener("click", (e) => {
 });
 window.spurCart.refresh();
 addEventListener("pageshow", (e) => { if (e.persisted) window.spurCart.refresh(); }); // Zurück-Taste: Anzahl neu holen
+
+/* ---------- Datei-Anleitung: Marke wählen, passende Schritte zeigen ---------- */
+document.querySelectorAll(".howto-brand").forEach((btn) => btn.addEventListener("click", () => {
+  document.querySelectorAll(".howto-brand").forEach((b) => { const on = b === btn; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", on); });
+  document.querySelectorAll(".howto-steps").forEach((ol) => { ol.hidden = ol.id !== "howto-" + btn.dataset.brand; });
+}));
