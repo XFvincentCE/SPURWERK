@@ -24,8 +24,16 @@ const job = {
   ...(sport === "tri" ? { text: { title: "", location: "", date: "", athlete: name, brand: "", t1: "", t2: "", swimKm: "1.9", swimTime: "" } } : {}),
 };
 fs.writeFileSync(path.join(dir, "auftrag.json"), JSON.stringify(job, null, 2) + "\n");
+// Poster im Foto-Look (Shopify-Shop): film.json → npm run film-druck
+const disziplin = { run: "marathon", trail: "trail", bike: "bike", tri: "tri", hybrid: "hybrid" }[sport] || sport;
+fs.writeFileSync(path.join(dir, "film.json"), JSON.stringify({
+  bestellung: id, kunde: name, disziplin, format: "A3", flaeche: "dark",
+  aktivitaet: "strecke.gpx", foto: "",
+  text: { rennen: "", ort: "", name, startnummer: "", datum: "" },
+}, null, 2) + "\n");
 fs.writeFileSync(path.join(dir, "notizen.md"), `# Bestellung ${id} – ${name}\n\n- Eingang: ${new Date().toLocaleDateString("de-DE")}\n- Kanal: Etsy\n- Status: neu → Vorschau gesendet → freigegeben → geliefert\n\n## Wünsche des Kunden\n\n\n## Verlauf\n\n`);
 console.log(`Neue Bestellung angelegt: orders/${id}`);
 console.log(`1. GPX-Datei des Kunden als ${Object.values(gpx).filter(Boolean).join(", ") || "(keine, Zeiten in auftrag.json)"} in den Ordner legen`);
 console.log(`2. auftrag.json ausfüllen`);
-console.log(`3. npm run render -- orders/${id}/auftrag.json`);
+console.log(`3. npm run render -- orders/${id}/auftrag.json   (Karten-Poster, Etsy)`);
+console.log(`   oder: film.json ausfüllen und  npm run film-druck -- orders/${id}/film.json   (Foto-Poster, Shopify)`);

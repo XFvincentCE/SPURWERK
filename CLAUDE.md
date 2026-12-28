@@ -23,6 +23,7 @@ Slogan: „Deine Strecke als Kunstwerk.“ Betreiber: Vincent, Elektriker-Azubi 
 | `website/strava.js`, `netlify/functions/` | „Connect with Strava“: Login über eine kleine Netlify-Funktion, Aktivitäten direkt von Strava in den Browser. Einrichtung: `docs/STRAVA.md`. Test: `tools/test/strava.mjs`, `node --test tools/test/strava-callback.test.mjs` |
 | `tools/serve.js` | lokaler Server (`npm run dev` → http://localhost:8000) |
 | `tools/render.js` | Bestellung rendern: `npm run render -- orders/<nr>/auftrag.json` |
+| `tools/film-druck.js` | Foto-Poster aus dem Shopify-Shop drucken: `npm run film-druck -- orders/<nr>/film.json` → `vorschau.jpg` (Wasserzeichen), `poster-<A4/A3/A2>.png` und `.pdf` in 300 dpi für den Copyshop |
 | `tools/neue-bestellung.js` | Bestellordner anlegen: `npm run neue-bestellung -- "Name" run` |
 | `tools/produktbilder.js` | Etsy-Bilder aller Themen: `npm run produktbilder` |
 | `tools/website-poster.js` | Poster-Bilder ohne Wasserzeichen für die Website (`website/img/posters/`): `npm run website-poster` |

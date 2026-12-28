@@ -3,6 +3,8 @@
 // Alles passiert hier im Browser. Foto und Aktivitätsdatei werden nirgends hochgeladen.
 
 export const W = 1000, H = 1414; // DIN-A-Verhältnis
+// Maßstab: 1 = Bildschirm (1000 px breit), größer für die Druckdatei. Leuchten und Körnung wachsen mit.
+let SC = 1;
 
 /** Disziplinen: Beschriftung, Beispielwerte (wie auf den Vorlagen) und Beispiel-Route */
 export const DISCIPLINES = {
@@ -43,7 +45,9 @@ function grain(g) {
     for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 26; }
     c.putImageData(im, 0, 0);
   }
-  return g.createPattern(grainTile, "repeat");
+  const pat = g.createPattern(grainTile, "repeat");
+  if (SC !== 1 && pat.setTransform) pat.setTransform(new DOMMatrix().scale(1 / SC));
+  return pat;
 }
 
 /* ---------- Farben je Fläche: Waldgrün der Website (#182E26, #8DB5A3) ---------- */
@@ -110,9 +114,10 @@ function blurCopy(src, dx, dy, dw, dh) {
 }
 
 function layout(im) {
-  if (fitted.has(im)) return fitted.get(im);
-  const iw = im.width, ih = im.height, c = document.createElement("canvas"); c.width = W; c.height = H;
-  const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+  const cache = fitted.get(im) || new Map(); fitted.set(im, cache);
+  if (cache.has(SC)) return cache.get(SC);
+  const iw = im.width, ih = im.height, c = document.createElement("canvas"); c.width = Math.round(W * SC); c.height = Math.round(H * SC);
+  const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.scale(SC, SC);
   const cover = Math.max(W / iw, H / ih), shown = (W * H) / (iw * ih * cover * cover); // Anteil des Fotos, der sichtbar bleibt
   if (shown >= 0.72) {
     // randlos mit klugem Ausschnitt
@@ -128,15 +133,15 @@ function layout(im) {
     g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(0, 0, W, H);
     const fit = Math.min(W / iw, H / ih), fw = iw * fit, fh = ih * fit, fx = (W - fw) / 2, fy = (H - fh) / 2;
     // scharfes Foto mit weich auslaufenden Kanten
-    const s = document.createElement("canvas"); s.width = W; s.height = H;
-    const sg = s.getContext("2d"); sg.imageSmoothingQuality = "high"; sg.drawImage(im, fx, fy, fw, fh);
+    const s = document.createElement("canvas"); s.width = Math.round(W * SC); s.height = Math.round(H * SC);
+    const sg = s.getContext("2d"); sg.imageSmoothingQuality = "high"; sg.scale(SC, SC); sg.drawImage(im, fx, fy, fw, fh);
     sg.globalCompositeOperation = "destination-in";
     const f = 70, gr = fh < H - 1 ? sg.createLinearGradient(0, fy, 0, fy + fh) : sg.createLinearGradient(fx, 0, fx + fw, 0), L = fh < H - 1 ? fh : fw;
     gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(f / L, "#000"); gr.addColorStop(1 - f / L, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)");
     sg.fillStyle = gr; sg.fillRect(0, 0, W, H);
-    g.drawImage(s, 0, 0);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(s, 0, 0);
   }
-  fitted.set(im, c);
+  cache.set(SC, c);
   return c;
 }
 
@@ -145,11 +150,11 @@ function photo(g, im) {
   const src = layout(im);
   if (typeof g.filter === "string") {
     g.save(); g.filter = "grayscale(1) contrast(1.15) brightness(0.88)"; // Schwarz-Weiß wie das Triathlon-Poster: kräftiger Kontrast, tiefe Schatten
-    g.drawImage(src, 0, 0); g.restore();
+    g.drawImage(src, 0, 0, W, H); g.restore();
     return;
   }
-  g.drawImage(src, 0, 0);
-  const d = g.getImageData(0, 0, W, H), a = d.data;
+  g.drawImage(src, 0, 0, W, H);
+  const d = g.getImageData(0, 0, g.canvas.width, g.canvas.height), a = d.data;
   for (let i = 0; i < a.length; i += 4) {
     const v = Math.min(255, Math.max(0, ((0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]) - 128) * 1.15 * 0.88 + 128 * 0.88));
     a[i] = a[i + 1] = a[i + 2] = v;
@@ -218,12 +223,12 @@ function background(g, cfg, look, path, mark) {
 function route(g, path, look, dots) {
   const col = look.route || look.ink;
   g.save(); g.lineJoin = g.lineCap = "round";
-  g.strokeStyle = col; g.shadowColor = look.glow; g.shadowBlur = 24; g.lineWidth = 7; trace(g, path.pts); g.stroke();
-  g.shadowColor = col; g.shadowBlur = look.textGlow ? 6 : 0; g.lineWidth = 6; trace(g, path.pts); g.stroke();
+  g.strokeStyle = col; g.shadowColor = look.glow; g.shadowBlur = (24) * SC; g.lineWidth = 7; trace(g, path.pts); g.stroke();
+  g.shadowColor = col; g.shadowBlur = (look.textGlow ? 6 : 0) * SC; g.lineWidth = 6; trace(g, path.pts); g.stroke();
   if (dots) {
     // Start: gefüllter Punkt in Mint (wie auf der Website), Ziel: Ring
     const [sx, sy] = path.pts[0], [ex, ey] = path.pts.at(-1);
-    g.shadowBlur = 16; g.shadowColor = `rgb(${MINT})`;
+    g.shadowBlur = (16) * SC; g.shadowColor = `rgb(${MINT})`;
     g.fillStyle = look.route ? "#182E26" : `rgb(${MINT})`; g.beginPath(); g.arc(sx, sy, 10, 0, 7); g.fill();
     g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.arc(ex, ey, 16, 0, 7); g.stroke();
   }
@@ -266,7 +271,7 @@ function barRects(act, base = 1050) {
 }
 function bars(g, act, look, base) {
   const ink = look.route || look.ink;
-  g.save(); g.shadowColor = look.glow; g.shadowBlur = 18; g.fillStyle = ink;
+  g.save(); g.shadowColor = look.glow; g.shadowBlur = (18) * SC; g.fillStyle = ink;
   barRects(act, base).forEach(([x, y, w, h], i) => { g.globalAlpha = i % 2 ? 0.6 : 1; g.fillRect(x, y, w, h); });
   g.restore();
 }
@@ -276,16 +281,18 @@ let textGlow = 8;
 function spaced(g, text, x, y, size, track, ink, weight = 500) {
   g.font = `${weight} ${size}px "Geist Mono", ui-monospace, monospace`;
   if ("letterSpacing" in g) g.letterSpacing = track + "px";
-  g.textAlign = "center"; g.fillStyle = ink; g.shadowColor = ink; g.shadowBlur = textGlow;
+  g.textAlign = "center"; g.fillStyle = ink; g.shadowColor = ink; g.shadowBlur = (textGlow) * SC;
   g.fillText(text.toUpperCase(), x, y);
   g.shadowBlur = 0; if ("letterSpacing" in g) g.letterSpacing = "0px";
 }
 
-/** Poster zeichnen. cfg = { disc, act, text:{race,place,name,bib,date}, photo, surface, preview } → Canvas */
+/** Poster zeichnen. cfg = { disc, act, text:{race,place,name,bib,date}, photo, surface, preview, scale } → Canvas
+ *  scale: 1 = 1000 × 1414 px (Bildschirm). Druck A2 mit 300 dpi: scale ≈ 4.96 */
 export async function drawPoster(cfg) {
   await Promise.all([document.fonts.load('500 20px "Geist Mono"'), document.fonts.load("italic 800 20px Inter")]).catch(() => {});
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
-  const g = c.getContext("2d");
+  SC = cfg.scale || 1; // erst nach dem Warten setzen, ab hier läuft alles ohne Unterbrechung
+  const c = document.createElement("canvas"); c.width = Math.round(W * SC); c.height = Math.round(H * SC);
+  const g = c.getContext("2d"); g.scale(SC, SC);
   const d = DISCIPLINES[cfg.disc], t = cfg.text, st = stats(cfg.disc, cfg.act);
   const look = LOOK[cfg.photo ? "photo" : cfg.surface] || LOOK.dark, ink = look.ink, light = look === LOOK.light;
   textGlow = look.textGlow;
@@ -315,7 +322,7 @@ export async function drawPoster(cfg) {
 
   // Wortmarke
   g.save(); g.font = "italic 800 52px Inter, Arial, sans-serif"; g.textAlign = "center"; g.fillStyle = ink;
-  g.shadowColor = ink; g.shadowBlur = textGlow ? 10 : 0; if ("letterSpacing" in g) g.letterSpacing = "-1px";
+  g.shadowColor = ink; g.shadowBlur = (textGlow ? 10 : 0) * SC; if ("letterSpacing" in g) g.letterSpacing = "-1px";
   g.fillText("SPURWERK", W / 2, cfg.photo ? 1305 : 1335); g.restore();
 
   if (cfg.preview !== false) {
