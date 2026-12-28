@@ -15,7 +15,7 @@ Oder einfach `website/index.html` im Browser öffnen.
 
 ## Vor dem Veröffentlichen
 1. Impressum und Datenschutz ausfüllen.
-2. In `index.html` Etsy-Links und Preise eintragen (Suche nach `TODO`).
+2. In `index.html` die Preise prüfen (Suche nach `TODO`). Im Shopify-Shop kommen Produkte und Preise aus Shopify.
 3. Die drei Unsplash-Fotos am besten durch eigene Fotos ersetzen (`img/…`).
 4. Google Fonts und Unsplash-Bilder werden von fremden Servern geladen. Für die DSGVO am besten herunterladen und lokal einbinden, oder in der Datenschutzerklärung nennen.
 

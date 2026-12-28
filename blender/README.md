@@ -148,11 +148,23 @@ blender -b -P blender/szene.py -- --poster neon --rahmen eiche --wand putz --sch
 Ohne `--schnell`: 384 Samples, volle Auflösung. Gerendert wird auf der Grafikkarte (sonst CPU).
 Fehlt eine Asset-Datei, nimmt das Skript einen grauen Ersatz und schreibt eine Meldung – es bricht nicht ab.
 
-**Alle Varianten** (kommt mit `render_alle.py`):
+**Alle Varianten für die Website** (`render_alle.py`):
 
 ```
-blender -b -P blender/render_alle.py -- --schnell
+blender -b -P blender/render_alle.py -- --schnell     (Test, schnell und klein)
+blender -b -P blender/render_alle.py --               (alle 72 Fotos in guter Qualität)
+blender -b -P blender/render_alle.py -- --wand putz --rahmen eiche,schwarz --groesse A3
 ```
+
+Was passiert: Für jede Wand × Rahmen × Größe × Passepartout wird das Raumfoto zweimal gerendert, einmal mit weißem und einmal mit schwarzem Poster. Daraus entstehen in `website/mockups/`:
+- `<wand>-<rahmen>-<groesse>-<pp|ohne>.jpg`: das Raumfoto, die Posterfläche zeigt nur das Licht (Sonne, Schatten)
+- `...-glas.jpg`: nur die Spiegelung im Glas
+- `wand-<wand>.jpg`: kleines Bild für den Auswahl-Knopf
+- `mockups.json`: wo das Poster im Foto liegt
+
+Die Website (`fotoraum.js`) legt dann **jedes** Poster-Design live in das Foto, mit echtem Licht und Glas. Schon gerenderte Bilder werden übersprungen (`--neu` rendert sie neu). Im Wand-Studio erscheinen die Knöpfe „Real room photo“ erst, wenn es Fotos für diese Wand gibt.
+
+Tipp: Erst `--schnell` mit einer Wand testen und auf der Website anschauen (`npm run dev` → http://localhost:8000/website/#studio).
 
 ---
 

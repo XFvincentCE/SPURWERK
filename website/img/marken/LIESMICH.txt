@@ -1,0 +1,9 @@
+Fremde Logos für die Website (Buttons im Wand-Studio, Upload-Bereich).
+
+strava.png          App-Logo von Strava, Button "Connect with Strava" (von Vincent, 18.12.2026)
+adidas-running.png  App-Logo von adidas Running, Button "Datei hochladen" (von Vincent, 18.12.2026)
+
+Nicht verändern (keine Farben, kein Zuschnitt, kein Nachzeichnen).
+Markenrecht: Nutzung bitte prüfen lassen (Regel 2 in CLAUDE.md).
+Strava verlangt laut Brand Guidelines eigentlich den offiziellen Button
+"Connect with Strava" (img/strava/connect.svg) – bei Problemen dorthin zurück.

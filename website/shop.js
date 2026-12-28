@@ -13,6 +13,7 @@ const root = document.documentElement.style;
 function swap(img, src) {
   img.dataset.want = src;
   if (img.getAttribute("src") === src) return;
+  if (src.startsWith("data:")) { img.src = src; img.classList.remove("is-fading"); return; } // Live-Vorschau: sofort
   img.classList.add("is-fading");
   const next = new Image();
   next.onload = next.onerror = () => {
@@ -46,35 +47,38 @@ const onScroll = () => nav.classList.toggle("is-solid", scrollY > 40);
 addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
 /* ---------- Wand-Studio ---------- */
+// Beispielbild je Disziplin, solange upload.js noch kein eigenes Poster gezeichnet hat
+const FOTO = { marathon: "marathon", half: "halbmarathon", trail: "trail", bike: "cycling", tri: "triathlon", hybrid: "hybrid", custom: "custom" };
+const fotoSrc = (sport) => `img/fotoserie/${FOTO[sport] || "marathon"}.jpg`;
 const studio = (function () {
   const room = document.getElementById("room");
   if (!room) return null;
   const frame = document.getElementById("room-frame");
   const img = document.getElementById("cfg-img");
-  const mat = document.getElementById("cfg-mat");
   const active = (g) => document.querySelector(`[data-group="${g}"] .is-active`);
   const state = {};
-  for (const g of ["sport", "theme", "size", "frame", "wall"]) state[g] = active(g);
+  for (const g of ["sport", "size"]) state[g] = active(g);
 
   function update() {
     const s = state;
-    for (const g of ["sport", "theme", "size", "frame", "wall"]) document.getElementById(`cfg-${g}-name`).textContent = s[g].dataset.value;
+    for (const g of ["sport", "size"]) document.getElementById(`cfg-${g}-name`).textContent = s[g].dataset.value;
     document.getElementById("cfg-price").textContent = "€" + (+s.size.dataset.price + +s.sport.dataset.extra);
     document.getElementById("room-size").textContent = s.size.dataset.label;
     frame.style.setProperty("--w", s.size.dataset.w);
-    frame.className = `pframe room-frame f-${s.frame.dataset.key}` + (mat.checked ? "" : " no-mat");
-    const wall = s.wall.dataset.key;
-    room.classList.toggle("is-slats", wall === "slats");
-    if (wall !== "slats") room.style.setProperty("--wall", wall);
-    swap(img, posterSrc(s.sport.dataset.key, s.theme.dataset.key));
-    // Für den 3D-Raum (studio3d.js): aktuelle Auswahl bekannt geben
+    room.dataset.w = s.size.dataset.w; // flache Ansicht: Zoom je Größe (style.css)
+    const sport = s.sport.dataset.key;
+    // Live-Vorschau aus dem Konfigurator (upload.js) hat Vorrang vor dem Beispielbild
+    const poster = window.spurCustom?.poster(sport) || fotoSrc(sport);
+    swap(img, poster);
+    // Für den 3D-Raum (studio3d.js) und upload.js: aktuelle Auswahl bekannt geben
     window.studioState = {
-      poster: posterSrc(s.sport.dataset.key, s.theme.dataset.key),
-      widthCm: +s.size.dataset.w, frame: s.frame.dataset.key, mat: mat.checked, wall: wall,
+      poster, sport, size: s.size.dataset.value,
+      widthCm: +s.size.dataset.w, // Rahmen (schwarzes Holz) und Wand sind fest
     };
     dispatchEvent(new CustomEvent("studio:change", { detail: window.studioState }));
   }
   update();
+  window.studioRefresh = update; // upload.js meldet so ein neues Vorschaubild
 
   function pick(group, btn) {
     group.querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b === btn));
@@ -88,15 +92,13 @@ const studio = (function () {
       if (btn) pick(group, btn);
     });
   });
-  mat.addEventListener("change", update);
 
-  // Von außen setzen (Klick auf die Galeriewand)
-  return function set(sport, theme) {
-    for (const [g, key] of [["sport", sport], ["theme", theme]]) {
-      const group = document.querySelector(`[data-group="${g}"]`);
-      const btn = group.querySelector(`[data-key="${key}"]`);
-      if (btn) pick(group, btn);
-    }
+  // Von außen setzen (Klick auf die Galeriewand). alter Schlüssel run → marathon
+  return function set(sport) {
+    const key = { run: "marathon" }[sport] || sport;
+    const group = document.querySelector('[data-group="sport"]');
+    const btn = group.querySelector(`[data-key="${key}"]`);
+    if (btn) pick(group, btn);
   };
 })();
 
@@ -107,10 +109,21 @@ gallery?.addEventListener("mousemove", (e) => {
   gallery.style.setProperty("--gx", e.clientX - r.left + "px");
   gallery.style.setProperty("--gy", e.clientY - r.top + "px");
 });
+// Disziplin im Wand-Studio wählen, hinscrollen und den Hinweis „bitte ausfüllen“ aufleuchten lassen (upload.js)
+function goStudio(sport) {
+  if (studio) studio(sport);
+  document.getElementById("studio").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  setTimeout(() => window.spurHint?.(), calm ? 0 : 700);
+}
 document.querySelectorAll(".gallery-wall .pframe").forEach((f) => {
-  f.addEventListener("click", () => {
-    if (studio) studio(f.dataset.sport, f.dataset.theme);
-    document.getElementById("studio").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  f.addEventListener("click", () => goStudio(f.dataset.sport));
+});
+// Shop-Kacheln: nicht auf die leere Produktseite, sondern gleich ins Wand-Studio zum Ausfüllen
+document.querySelectorAll(".nook[data-sport]").forEach((a) => {
+  a.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // neuer Tab: normaler Link
+    e.preventDefault();
+    goStudio(a.dataset.sport);
   });
 });
 
@@ -121,7 +134,7 @@ document.querySelectorAll(".nook[data-sport]").forEach((nook) => {
   const start = img.getAttribute("src");
   let timer, i;
   nook.addEventListener("mouseenter", () => {
-    if (calm) return;
+    if (calm || nook.hasAttribute("data-fixed")) return; // Foto-Serie: keine Farbvarianten zum Durchblättern
     i = THEMES.findIndex((t) => start.includes(`-${t}.`));
     timer = setInterval(() => { i = (i + 1) % THEMES.length; swap(img, posterSrc(nook.dataset.sport, THEMES[i])); }, 1400);
   });
@@ -155,3 +168,47 @@ document.querySelectorAll(".nook[data-sport]").forEach((nook) => {
   }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
   items.forEach((el) => io.observe(el));
 })();
+
+
+
+/* ---------- Shop-Kacheln: Produkt-Links und Preise aus Shopify ---------- */
+// Im Shopify-Shop: Preis aus /products/<handle>.js („from €…“). Lokal gibt es kein Shopify:
+// dann bleiben die Platzhalter-Preise stehen und die Kachel führt ins Wand-Studio.
+const euro = (cent) => "€" + (cent / 100).toFixed(cent % 100 ? 2 : 0);
+if (!window.Shopify) console.info("SPURWERK: Shopify nicht gefunden – lokal Platzhalter-Preise, Kacheln führen ins Wand-Studio.");
+document.querySelectorAll(".product a[href^='/products/']").forEach(async (a) => {
+  if (!window.Shopify) { a.setAttribute("href", "#studio"); return; }
+  const handle = a.getAttribute("href").split("/products/")[1];
+  const price = a.closest(".product").querySelector(".price");
+  try {
+    const res = await fetch(`/products/${handle}.js`);
+    if (!res.ok) return; // Produkt fehlt: Platzhalter bleibt
+    const p = await res.json();
+    price.textContent = "from " + euro(p.price_min ?? p.price);
+  } catch { /* Netzfehler: Platzhalter bleibt */ }
+});
+
+/* ---------- Warenkorb-Symbol in der Leiste: Anzahl aus /cart.js ---------- */
+window.spurCart = {
+  async refresh() {
+    const link = document.getElementById("nav-cart"), badge = document.getElementById("cart-count");
+    if (!link || !window.Shopify) return;
+    try {
+      const cart = await (await fetch("/cart.js", { headers: { Accept: "application/json" } })).json();
+      const n = cart.item_count || 0;
+      badge.textContent = n; badge.hidden = n === 0;
+      link.setAttribute("aria-label", `Cart, ${n} item${n === 1 ? "" : "s"}`);
+    } catch { /* Anzahl bleibt */ }
+  },
+};
+document.getElementById("nav-cart")?.addEventListener("click", (e) => {
+  if (!window.Shopify) { e.preventDefault(); console.info("SPURWERK: Shopify nicht gefunden – der Warenkorb (/cart) gibt es nur im Shop."); }
+});
+window.spurCart.refresh();
+addEventListener("pageshow", (e) => { if (e.persisted) window.spurCart.refresh(); }); // Zurück-Taste: Anzahl neu holen
+
+/* ---------- Datei-Anleitung: Marke wählen, passende Schritte zeigen ---------- */
+document.querySelectorAll(".howto-brand").forEach((btn) => btn.addEventListener("click", () => {
+  document.querySelectorAll(".howto-brand").forEach((b) => { const on = b === btn; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", on); });
+  document.querySelectorAll(".howto-steps").forEach((ol) => { ol.hidden = ol.id !== "howto-" + btn.dataset.brand; });
+}));

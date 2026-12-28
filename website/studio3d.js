@@ -1,10 +1,9 @@
 // SPURWERK Wand-Studio in echtem 3D (Three.js, lokal aus vendor/three).
 // Einheiten: 1 = 1 Meter. Die Wand steht bei z = 0, der Boden bei y = 0.
-// Die Auswahl (Poster, Größe, Rahmen, Wand) kommt aus shop.js über das Ereignis „studio:change“.
+// Die Auswahl (Poster, Größe) kommt aus shop.js über das Ereignis „studio:change“.
 // Fallback: Ohne WebGL oder bei „weniger Bewegung“ bleibt die gezeichnete CSS-Ansicht stehen.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 
 const room = document.getElementById("room");
@@ -16,7 +15,17 @@ function webglOk() {
 
 // GSAP liegt lokal in vendor/gsap (wird in index.html vor diesem Skript geladen)
 const gsap = window.gsap;
-if (room && !calm && gsap && webglOk()) start();
+// Erst starten, wenn man in die Nähe scrollt: Das Hochfahren (Texturen, Licht, Shader) blockiert
+// den Browser kurz und würde sonst den Auftakt oben im Startbereich ruckeln lassen.
+// Darum: in einer ruhigen Pause nach dem Auftakt starten (ca. 5 s), spätestens beim Hinscrollen.
+if (room && !calm && gsap && webglOk()) {
+  let started = false;
+  const go = () => { if (started) return; started = true; near.disconnect(); start(); };
+  const near = new IntersectionObserver(([en]) => { if (en.isIntersecting) go(); }, { rootMargin: "800px 0px" });
+  near.observe(room);
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
+  addEventListener("load", () => setTimeout(() => idle(go, { timeout: 2000 }), 4500), { once: true });
+}
 
 function start() {
   /* ---------- Renderer, Szene, Kamera ---------- */
@@ -34,12 +43,12 @@ function start() {
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0d0a08);
+  scene.background = new THREE.Color(0x1c1d1f);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; // weiche Spiegelungen in Glas und Messing
   scene.environmentIntensity = 0.18;
 
-  const camera = new THREE.PerspectiveCamera(30, 1, 1, 14); // near = 1 m: genaue Tiefe, Passepartout-Lagen flimmern nicht
+  const camera = new THREE.PerspectiveCamera(19, 1, 1, 14); // 19° = Tele: Poster und Rahmen groß im Bild // near = 1 m: genaue Tiefe, Passepartout-Lagen flimmern nicht
   const target = new THREE.Vector3(0, 0.98, 0);
 
   /* ---------- Texturen ---------- */
@@ -60,63 +69,40 @@ function start() {
     oak:    { size: 1.83, rot: Math.PI / 2 }, // Maserung im Foto senkrecht → drehen
     blackoak: { size: 1.0, rot: 0 },
     plaster: { size: 2.0, rot: 0 },
+    plasterGrey: { size: 2.0, rot: 0, nor: "putz" }, // gleiches Putz-Foto, grau eingefärbt; Relief vom normalen Putz
+    stone:  { size: 2.5, rot: 0 },   // Natursteinwand: Foto zeigt 2,5 × 2,5 m
+    concrete: { size: 2.4, rot: 0 },  // Betonplatten: Textur zeigt 2,4 × 2,4 m (4 × 2 Platten à 0,6 × 1,2 m)
     floor:  { size: 1.7, rot: 0 },
   };
-  const FILE = { walnut: "nussbaum", oak: "eiche", blackoak: "schwarzeiche", plaster: "putz", floor: "boden" };
+  const FILE = { walnut: "nussbaum", oak: "eiche", blackoak: "schwarzeiche", plaster: "putz", plasterGrey: "putzgrau", floor: "boden", stone: "stein", concrete: "beton" };
   // Foto-Material-Teile: Farbfoto + Relief, Wiederholung passend zur Fläche (Meter)
   function foto(key, wM, hM) {
     const f = FOTO[key], n = FILE[key];
     const rx = wM / f.size, ry = hM / f.size;
-    const map = tex(`img/textures/${n}_diff.jpg`, rx, ry), normalMap = tex(`img/textures/${n}_nor.jpg`, rx, ry, false);
+    const map = tex(`img/textures/${n}_diff.jpg`, rx, ry), normalMap = tex(`img/textures/${f.nor || n}_nor.jpg`, rx, ry, false);
     for (const t of [map, normalMap]) { t.rotation = f.rot; }
     return { map, normalMap };
   }
 
-  /* ---------- Raum: Boden, Putzwand, Lamellenwand ---------- */
+  /* ---------- Raum: Boden und glatte dunkelgraue Wand ---------- */
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 5),
-    new THREE.MeshStandardMaterial({ ...foto("floor", 8, 5), normalScale: new THREE.Vector2(0.6, 0.6), color: 0x9a8676, roughness: 0.55 }));
+    new THREE.MeshStandardMaterial({ ...foto("floor", 8, 5), normalScale: new THREE.Vector2(0.6, 0.6), color: 0x5e5650, roughness: 0.55 }));
   floor.rotation.x = -Math.PI / 2; floor.position.z = 2.3; floor.receiveShadow = true;
   scene.add(floor);
 
-  // Putzwand: Farbe + Relief (Bump), dazu eine Fußleiste
-  const plasterMat = new THREE.MeshStandardMaterial({ ...foto("plaster", 8, 3.2), normalScale: new THREE.Vector2(1.4, 1.4), color: 0xd9cfc0, roughness: 0.95 });
-  const plaster = new THREE.Group();
+  // Wand aus hohen Betonplatten (0,6 × 1,2 m) mit feinen Fugen, wolkige Oberfläche, damit das Poster davor leuchtet
   {
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.2, 1, 1), plasterMat);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.2),
+      new THREE.MeshStandardMaterial({ ...foto("concrete", 8, 3.2), normalScale: new THREE.Vector2(1.0, 1.0), color: 0xb4b8bc, roughness: 0.88 }));
     wall.position.set(0, 1.6, 0); wall.receiveShadow = true;
-    const skirting = new THREE.Mesh(new THREE.BoxGeometry(8, 0.07, 0.014), new THREE.MeshStandardMaterial({ color: 0xe6e0d6, roughness: 0.5 }));
-    skirting.position.set(0, 0.035, 0.007); skirting.castShadow = skirting.receiveShadow = true;
-    plaster.add(wall, skirting);
+    scene.add(wall);
   }
-  scene.add(plaster);
 
-  // Lamellen: viele schmale Holzleisten, zu einem Objekt zusammengefügt (schnell)
-  const slats = new THREE.Group();
-  {
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.2), new THREE.MeshStandardMaterial({ color: 0x050403, roughness: 1 }));
-    back.position.set(0, 1.6, 0); back.receiveShadow = true;
-    slats.add(back);
-    const W = 0.042, GAP = 0.014, D = 0.022, H = 3.2, parts = [];
-    for (let x = -4; x < 4; x += W + GAP) {
-      const g = new THREE.BoxGeometry(W, H, D);
-      // Maserung längs der Leiste: Foto-Waagerechte läuft die Höhe entlang; jede Leiste ein anderes Stück Holz
-      const uv = g.attributes.uv, u0 = Math.random() * 5, v0 = Math.random();
-      for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, u0 + v * H, v0 + u * W); }
-      g.translate(x + W / 2, H / 2, D / 2);
-      parts.push(g);
-    }
-    const slatMesh = new THREE.Mesh(mergeGeometries(parts),
-      new THREE.MeshStandardMaterial({ ...foto("walnut", 1, 1), roughness: 0.6, color: 0x8f6146 }));
-    slatMesh.castShadow = slatMesh.receiveShadow = true;
-    slats.add(slatMesh);
-  }
-  scene.add(slats);
-
-  /* ---------- Kommode aus Nussbaum ---------- */
+  /* ---------- Kommode, schwarz gebeizte Eiche ---------- */
   const SB = { w: 1.4, h: 0.36, d: 0.42, legs: 0.1 };
   {
     const body = new THREE.Mesh(new THREE.BoxGeometry(SB.w, SB.h, SB.d),
-      new THREE.MeshStandardMaterial({ ...foto("walnut", 1.4, 0.36), roughness: 0.42, color: 0x9c6a4a }));
+      new THREE.MeshStandardMaterial({ ...foto("blackoak", 1.4, 0.36), roughness: 0.45, color: 0x3a3634 }));
     body.position.set(0, SB.legs + SB.h / 2, SB.d / 2 + 0.04);
     body.castShadow = body.receiveShadow = true;
     scene.add(body);
@@ -165,11 +151,9 @@ function start() {
   scene.add(frameGroup);
   const FRAME_BOTTOM = top + 0.24;
   // Rahmen aus echtem Furnier-Foto; Maserung läuft entlang jeder Leiste (UV in Metern)
+  // fester Rahmen: schlichtes schwarz gebeiztes Holz, Maserung bleibt leicht sichtbar
   const frameMats = {
-    black:  { ...foto("blackoak", 1, 1), roughness: 0.42, color: 0x403c38 },  // schwarz gebeizte Eiche, Maserung bleibt sichtbar
-    walnut: { ...foto("walnut", 1, 1), roughness: 0.38, color: 0xa36e4c },    // geöltes Nussbaum
-    oak:    { ...foto("oak", 1, 1), roughness: 0.45, color: 0xfff2e2 },       // natur Eiche
-    white:  { color: 0xebe6dd, roughness: 0.4 },
+    black:  { ...foto("blackoak", 1, 1), roughness: 0.5, color: 0x2a2826 },
   };
   const frameMat = {};
   for (const k in frameMats) frameMat[k] = new THREE.MeshPhysicalMaterial({ ...frameMats[k], clearcoat: 0.25, clearcoatRoughness: 0.35 });
@@ -242,13 +226,14 @@ function start() {
   const bulbGlow = new THREE.Mesh(new THREE.BoxGeometry(1, 0.004, 0.02), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
   bulbGlow.position.set(0, -0.018, 0.13);
   lamp.add(bar, arm, mount, bulbGlow);
-  scene.add(lamp);
+  // Leuchte über dem Bild: auf Wunsch weg (nur ihr Licht bleibt, siehe spot)
+  lamp.visible = false;
   const spot = new THREE.SpotLight(0xffd7a0, 0.75, 4, 0.75, 1, 1.2);
   spot.castShadow = false; // Schatten macht das Raumlicht – spart Rechenzeit
   scene.add(spot, spot.target);
 
   let built = { w: 0, frame: "", mat: null };
-  let wallZ = 0; // Vorderkante der Wand (Lamellen stehen 2,2 cm vor)
+  const wallZ = 0; // Vorderkante der Wand
   function buildFrame(widthM, frameKey, withMat) {
     frameGroup.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
     frameGroup.clear();
@@ -294,7 +279,7 @@ function start() {
     spot.angle = Math.min(1.0, 0.5 + H * 0.6);
     // kleine Rahmen: Leuchte sitzt näher am Bild → Helligkeit an den Abstand anpassen
     const d = Math.hypot(ly - (FRAME_BOTTOM + H / 2), 0.16);
-    spot.intensity = 0.75 * Math.pow(d / 0.5, 1.2);
+    spot.intensity = 0.4 * Math.pow(d / 0.5, 1.2); // Bildleuchte: dezent
     built = { w: widthM, frame: frameKey, mat: withMat, H };
   }
 
@@ -318,7 +303,7 @@ function start() {
   // Sonne: warmes DirectionalLight von schräg links oben. Den Fensterkreuz-Schatten wirft eine echte
   // Fensteröffnung (Wand mit Loch + Sprossen). Ihr Material zeichnet nichts ins Bild (colorWrite: false),
   // die Schattenberechnung nutzt aber ein eigenes Material – darum wirft sie trotzdem Schatten.
-  const SUN = 7;
+  const SUN = 3.5; // Sonne durchs Fenster: bewusst gedämpft
   const SUN_AIM = new THREE.Vector3(0.1, 1.25, 0);                 // wohin die Sonne zielt (Wand, Bildmitte)
   const SUN_DIR = new THREE.Vector3(-0.62, 0.6, 0.5).normalize();   // Richtung zur Sonne
   const sun = new THREE.DirectionalLight(0xffd6a0, 0);
@@ -393,18 +378,11 @@ function start() {
   let state = null;
   const size = { w: null };          // aktuelle Posterbreite in Metern (GSAP animiert sie)
   let sizeTween = null;
+  // Neues Poster sofort zeigen: Live-Vorschau ändert sich bei jedem Tastendruck, darum kein Überblenden und kein Reflex
   function crossfade(t) {
-    if (!posterA.map) { posterA.map = t; posterA.needsUpdate = true; dirty = true; return; } // erstes Poster: Ablauf blendet es ein
-    gsap.killTweensOf(posterB);
-    posterB.map = t; posterB.needsUpdate = true; posterB.opacity = 0;
-    gsap.fromTo(fx, { sweep: -1.0 }, { sweep: 0, duration: 1.6, ease: "power2.out" }); // Lichtreflex huscht einmal übers Glas
-    gsap.to(posterB, {
-      opacity: 1, duration: 0.8, ease: "power2.inOut",
-      onComplete: () => { // neues Poster wird zum aktuellen
-        posterA.map?.dispose(); posterA.map = t; posterA.needsUpdate = true;
-        posterB.map = null; posterB.opacity = 0; posterB.needsUpdate = true;
-      },
-    });
+    const old = posterA.map;
+    posterA.map = t; posterA.needsUpdate = true; dirty = true;
+    if (old && old !== t) old.dispose();
   }
   function apply(s) {
     const prev = state;
@@ -418,16 +396,12 @@ function start() {
         crossfade(t);
       });
     }
-    const isSlats = s.wall === "slats";
-    slats.visible = isSlats; plaster.visible = !isSlats;
-    wallZ = isSlats ? 0.022 : 0;
-    if (!isSlats) plasterMat.color.set(s.wall);
     const goalW = s.widthCm / 100;
     if (size.w === null) size.w = goalW;
     if (prev && Math.abs(goalW - size.w) > 1e-4) { // Größe A4/A3/A2: Rahmen wächst weich
       sizeTween?.kill();
-      sizeTween = gsap.to(size, { w: goalW, duration: 0.9, ease: "power2.inOut", onUpdate: () => { buildFrame(size.w, state.frame, state.mat); dirty = true; } });
-    } else buildFrame(size.w, s.frame, s.mat);
+      sizeTween = gsap.to(size, { w: goalW, duration: 0.9, ease: "power2.inOut", onUpdate: () => { buildFrame(size.w, "black", true); dirty = true; } });
+    } else buildFrame(size.w, "black", true);
     dirty = true;
   }
   addEventListener("studio:change", (e) => apply(e.detail));
@@ -481,22 +455,34 @@ function start() {
     // Ablauf starten, sobald das erste Poster geladen ist (GSAP-Werte in die Szene übertragen)
     if (!introStarted && posterA.map) { introStarted = true; intro.play(); }
     sun.intensity = SUN * fx.sun;
-    dust.material.opacity = 0.55 * fx.sun;
+    dust.material.opacity = 0.35 * fx.sun;
     const dpos = dust.geometry.attributes.position; // Staub schwebt langsam
     for (let i = 0; i < dpos.count; i++) dpos.setY(i, dpos.getY(i) + Math.sin(t * 0.4 + i) * 0.00004);
     dpos.needsUpdate = true;
-    frameGroup.visible = lamp.visible = fx.frame > 0.001;
+    frameGroup.visible = fx.frame > 0.001;
     frameGroup.position.z = wallZ + 0.004 + (1 - fx.frame) * 0.08;   // Rahmen gleitet an die Wand
     glassMat.envMapRotation.y = fx.glint + fx.sweep + yaw * 0.4;     // Lichtreflex wandert übers Glas
     // Kamera schaut auf das Bild; Abstand passt sich der Größe an
     const H = built.H || 0.5;
-    target.set(0, FRAME_BOTTOM + H * 0.32, 0);
-    const dist = DIST + H * 0.9;
+    target.set(0, FRAME_BOTTOM + H * 0.5 + 0.05, 0); // etwas höher: Leuchte über dem Rahmen bleibt im Bild
+    // nah heran: Rahmen füllt gut zwei Drittel der Bildhöhe (mindestens 1,6 m Abstand wegen der Kamera-Nahgrenze)
+    const dist = Math.max(1.6, H * 4.4);
     camera.position.set(Math.sin(yaw) * dist, target.y + 0.12 + Math.sin(pitch) * dist, Math.cos(yaw) * dist);
     camera.lookAt(target);
     renderer.render(scene, camera);
     dirty = false;
   });
+
+  // Vorwärmen: Sobald alle Bilder geladen sind, Shader übersetzen und einmal unsichtbar zeichnen.
+  // So muss die Grafikkarte das nicht erst beim Hinscrollen tun (sonst kurzer Hänger).
+  const idleW = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  const warm = () => idleW(() => {
+    const draw = () => { try { renderer.render(scene, camera); } catch {} };
+    renderer.compileAsync ? renderer.compileAsync(scene, camera).then(draw, draw) : draw();
+  }, { timeout: 3000 });
+  const prevOnLoad = THREE.DefaultLoadingManager.onLoad;
+  THREE.DefaultLoadingManager.onLoad = () => { prevOnLoad?.(); warm(); };
+  warm();
 
   room.classList.add("has-3d");
   const hint = document.querySelector(".config-hint");
